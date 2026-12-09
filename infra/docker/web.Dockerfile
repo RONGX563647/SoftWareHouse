@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS base
+FROM node:26-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 # Prisma 的查询引擎依赖 openssl 3；slim 镜像默认没有，缺失时会回退到
@@ -29,7 +29,7 @@ COPY . .
 RUN pnpm --filter @softfactory/db generate
 RUN pnpm --filter @softfactory/web build
 
-FROM node:24-bookworm-slim AS runner
+FROM node:26-bookworm-slim AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 RUN groupadd --system --gid 1001 nodejs && useradd --system --uid 1001 nextjs
