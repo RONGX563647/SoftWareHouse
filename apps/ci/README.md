@@ -208,7 +208,7 @@ apps/web/.next/diagnostics/route-bundle-stats.json
 ```
 package.json              # packageManager: pnpm@10.x, engines.node: 24
 pnpm-workspace.yaml       # 至少包含 apps/* 与 packages/*
-turbo.json                # 合并 configs/turbo.gates.json 的 tasks
+turbo.json                # 已包含门禁所需 tasks（typecheck/test/build 依赖与输出）
 pnpm-lock.yaml
 packages/core
 packages/db
@@ -218,7 +218,7 @@ apps/web
 `apps/ci/package.json` 需要被 workspace 收录（通常 `apps/*` 已覆盖）；否则
 `pnpm --filter @softfactory/ci` 找不到它。
 
-将 `configs/turbo.gates.json` 中的任务合并进根 `turbo.json`，尤其是：
+根 `turbo.json` 需要包含以下任务定义（当前仓库已就绪）：
 
 - `typecheck` 依赖 `^typecheck`
 - `test` 依赖 `^test`，输出 `coverage/**`

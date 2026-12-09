@@ -27,7 +27,8 @@ packages/
   ai/         AI 网关/任务类型骨架
   ui/         共享 cn 工具
 infra/        Compose、Dockerfile、Nginx、Postgres 初始化
-文档/         需求、原型、技术文档、阶段方案
+scripts/      仓库脚本（env 同步等）
+文档/         需求文档、原型图、技术文档（含阶段方案）
 ```
 
 ## 前置
