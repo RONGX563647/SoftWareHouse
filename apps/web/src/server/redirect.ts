@@ -24,6 +24,22 @@ function isBlockedPath(pathname: string): boolean {
   );
 }
 
+/** 用不可能被外部控制的基础域名做同源基准；只用于解析，不会真的请求。 */
+const NORMALIZE_BASE = "http://internal.local";
+
+/**
+ * 校验规范化后的路径是否可以安全回跳。
+ *
+ * 必须对 `new URL()` 的输出重新校验一次：路径规范化会把点段吃掉，
+ * 例如 `/..//evil.com` 规范化后是 `//evil.com`（协议相对 URL），
+ * 只检查原始输入会漏掉这类绕过。
+ */
+function isSafeNormalizedPath(normalized: string): boolean {
+  if (!normalized.startsWith("/")) return false;
+  if (normalized.startsWith("//")) return false;
+  return !isForbidden(normalized);
+}
+
 /**
  * 只接受同源相对路径的 `returnTo`，拒绝协议、域名、协议相对（`//`）与反斜杠绕过，
  * 防止开放重定向（需求文档 §6.2）。
@@ -36,10 +52,13 @@ export function sanitizeReturnTo(value: string | null | undefined): string {
   if (isForbidden(candidate)) return DEFAULT_REDIRECT;
 
   try {
-    const url = new URL(candidate, "http://internal.local");
-    if (url.origin !== "http://internal.local") return DEFAULT_REDIRECT;
+    const url = new URL(candidate, NORMALIZE_BASE);
+    if (url.origin !== NORMALIZE_BASE) return DEFAULT_REDIRECT;
     if (isBlockedPath(url.pathname)) return DEFAULT_REDIRECT;
-    return `${url.pathname}${url.search}${url.hash}`;
+
+    const normalized = `${url.pathname}${url.search}${url.hash}`;
+    if (!isSafeNormalizedPath(normalized)) return DEFAULT_REDIRECT;
+    return normalized;
   } catch {
     return DEFAULT_REDIRECT;
   }

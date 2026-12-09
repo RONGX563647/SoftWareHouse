@@ -66,7 +66,7 @@ export async function inviteMemberAction(formData: FormData): Promise<ActionResu
   if (strengthError) return { ok: false, message: strengthError };
 
   try {
-    const { id } = await inviteMember(guard.tenantId, {
+    const { id } = await inviteMember(guard.tenantId, guard.userId, {
       name,
       email,
       orgRole: orgRoleRaw as OrgRole,
@@ -179,7 +179,7 @@ export async function resetMemberPasswordAction(formData: FormData): Promise<Act
   const password = String(formData.get("password") ?? "");
 
   try {
-    await resetMemberPassword(guard.tenantId, userId, password);
+    await resetMemberPassword(guard.tenantId, guard.userId, userId, password);
     const meta = await requestMeta();
     await recordAudit({
       tenantId: guard.tenantId,

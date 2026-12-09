@@ -181,6 +181,28 @@ export function canOrg(orgRole: OrgRole, action: OrgAction): boolean {
   return (ORG_ROLE_PERMISSIONS[orgRole] ?? []).includes(action);
 }
 
+/**
+ * 组织角色的层级权重，用于「不能动比自己高的角色」这类越权校验。
+ *
+ * 权限矩阵（`canOrg`）回答“能不能管理成员”，层级回答“能管理哪些成员”，
+ * 两者必须同时成立。缺了层级，admin 就能把 owner 降级或重置 owner 密码。
+ */
+export const ORG_ROLE_RANK: Readonly<Record<OrgRole, number>> = {
+  owner: 2,
+  admin: 1,
+  member: 0,
+};
+
+/** 角色是否可被 `actorRole` 管理（严格低于自己才能管理）。 */
+export function canManageRole(actorRole: OrgRole, targetRole: OrgRole): boolean {
+  return ORG_ROLE_RANK[actorRole] > ORG_ROLE_RANK[targetRole];
+}
+
+/** 角色是否可将他人设为 `nextRole`（不得授予与自己同级或更高的角色）。 */
+export function canAssignRole(actorRole: OrgRole, nextRole: OrgRole): boolean {
+  return ORG_ROLE_RANK[actorRole] > ORG_ROLE_RANK[nextRole];
+}
+
 export function roleFor(actor: Actor, resource: Resource): ProjectRole | undefined {
   if (!resource.projectId) return undefined;
   return actor.projectRoles[resource.projectId];

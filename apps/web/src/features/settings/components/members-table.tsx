@@ -15,6 +15,7 @@ import type { MemberView } from "@/server/org-members";
 export function MembersTable({
   members,
   canManage,
+  viewerRole,
   onChangeRole,
   onToggleStatus,
   onResetPassword,
@@ -22,6 +23,7 @@ export function MembersTable({
 }: {
   members: MemberView[];
   canManage: boolean;
+  viewerRole: OrgRole;
   onChangeRole: (userId: string, orgRole: OrgRole) => void;
   onToggleStatus: (member: MemberView) => void;
   onResetPassword: (member: MemberView) => void;
@@ -57,6 +59,7 @@ export function MembersTable({
               canManage={canManage}
               key={member.id}
               member={member}
+              viewerRole={viewerRole}
               onChangeRole={onChangeRole}
               onRemove={onRemove}
               onResetPassword={onResetPassword}
