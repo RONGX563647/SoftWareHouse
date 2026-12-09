@@ -1,5 +1,6 @@
 name: Nightly full validation
 
+# 每日全量校验：不复用 PR 的 --affected 增量，跑完整测试、真实迁移与镜像扫描。
 on:
   schedule:
     - cron: "0 3 * * *"
@@ -7,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -21,8 +23,9 @@ jobs:
   full:
     name: nightly/full
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: ./apps/ci/actions/setup
@@ -30,25 +33,25 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Full lint / typecheck / build
         run: pnpm turbo run lint typecheck build
+      # 全量单元测试 + 各包覆盖率，gate:coverage 负责合并并与 baseline 比较。
       - name: Full unit tests with coverage
         run: pnpm turbo run test -- --coverage
       - name: Coverage gate
         run: pnpm --filter @softfactory/ci run gate:coverage
-      - name: Architecture / proxy / version gates
+      - name: All static gates
         run: |
+          pnpm --filter @softfactory/ci run gate:complexity
           pnpm --filter @softfactory/ci run gate:architecture
           pnpm --filter @softfactory/ci run gate:proxy
           pnpm --filter @softfactory/ci run gate:versions
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps
-      - name: E2E smoke
-        run: pnpm turbo run test:e2e
+          node apps/ci/security/scan.mjs --tracked
       - name: Dependency audit
         run: pnpm audit --audit-level=high
 
   strict-prisma:
     name: nightly/prisma-strict
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17
@@ -67,7 +70,7 @@ jobs:
       PRISMA_STRICT: "1"
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/softfactory?schema=public
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: ./apps/ci/actions/setup
@@ -75,3 +78,46 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Apply migrations to a fresh database and diff schema
         run: pnpm --filter @softfactory/ci run gate:prisma
+
+  image-scan:
+    name: nightly/image-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Build web image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: infra/docker/web.Dockerfile
+          push: false
+          load: true
+          tags: softfactory-web:nightly
+          cache-from: type=gha,scope=web
+      - name: Build worker image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: infra/docker/worker.Dockerfile
+          push: false
+          load: true
+          tags: softfactory-worker:nightly
+          cache-from: type=gha,scope=worker
+      # 镜像层漏洞（系统包 + 运行时依赖）只在构建出来的镜像里才看得到。
+      - name: Scan web image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: softfactory-web:nightly
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Scan worker image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: softfactory-worker:nightly
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"

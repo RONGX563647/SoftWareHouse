@@ -1,5 +1,6 @@
 name: CodeQL
 
+# SAST：JavaScript/TypeScript 用无构建模式，避免 autobuild 在 monorepo 里误判构建方式。
 on:
   push:
     branches: [main]
@@ -13,22 +14,22 @@ permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
     name: analyze (javascript-typescript)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        language: ["javascript-typescript"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: github/codeql-action/init@192325c86100d080feab897ff886c34abd4c83a3 # v3.30.3
         with:
-          languages: ${{ matrix.language }}
+          languages: javascript-typescript
+          build-mode: none
           queries: security-extended
-      - uses: github/codeql-action/autobuild@v3
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@192325c86100d080feab897ff886c34abd4c83a3 # v3.30.3
         with:
-          category: "/language:${{ matrix.language }}"
+          category: "/language:javascript-typescript"

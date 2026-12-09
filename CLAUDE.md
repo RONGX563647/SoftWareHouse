@@ -21,6 +21,21 @@ Next.js 16 + React 19 + Tailwind v4 + Prisma 6 + PostgreSQL 17 全栈 Monorepo�
 
 依赖方向由 `apps/ci/configs/dependency-cruiser.cjs` 强制：`apps → packages`，`packages` 不得反向依赖 `apps`，`packages/core` 不得依赖 Next/React，`packages/db` 不得依赖 `packages/core`，web 与 worker 互不引用。
 
+### 1.1 CI 门禁速查（动手前先看这张表）
+
+| required check | 会在什么情况下挡住你 | 本地对应命令 |
+| --- | --- | --- |
+| `gates/quality` | lint / typecheck / 复杂度 / 架构 / proxy / 版本基线 | `pnpm lint`、`pnpm typecheck`、`gate:complexity`、`gate:architecture`、`gate:proxy`、`gate:versions` |
+| `gates/prisma` | 改了 schema 却没迁移，或迁移跑不通 | `PRISMA_SHADOW_DATABASE_URL=... gate:prisma` |
+| `gates/test` | 单测失败 | `pnpm test` |
+| `gates/coverage` | 覆盖率下降 >2pt 或低于阈值 | `pnpm test:coverage` + `gate:coverage` |
+| `gates/build` | 构建失败或首屏 JS 增长 >10% | `pnpm turbo run build` + `gate:bundle` |
+| `gates/security` | L1 密钥 / L2 危险代码 / L3 依赖 CVE / L4 基础设施 | `node apps/ci/security/scan.mjs --tracked` |
+| `gates/dependency-review` | PR 新增依赖有高危 CVE 或不允许的许可证 | 无法本地复现，交 CI |
+| `gates/docker` | 两个 Dockerfile 构建失败（仅镜像输入变化时触发） | `docker build -f infra/docker/web.Dockerfile .` |
+
+> 记住三件事：**先跑 `scan.mjs`（最便宜）**、**按改动范围选门禁**、**红灯先读日志**。
+
 ---
 
 ## 2. Git 工作流（强制，无例外）
@@ -44,20 +59,27 @@ pnpm install --frozen-lockfile
 - 分支名用 kebab-case，例如 `chore/ci-workflow-guardrails`、`feat/requirement-board`。
 - 一个工作树只做一件事；任务完成并合入后执行 `git worktree remove <path>`。
 
-### 2.2 本地预检（推送前必须全绿）
+### 2.2 本地预检（按改动范围选最小集合，见 §3.4）
 
 ```bash
 pnpm lint
 pnpm typecheck
 pnpm test
+node apps/ci/security/scan.mjs --tracked
 pnpm --filter @softfactory/ci run gate:complexity
 pnpm --filter @softfactory/ci run gate:architecture
 pnpm --filter @softfactory/ci run gate:proxy
 pnpm --filter @softfactory/ci run gate:versions
 ```
 
-改动涉及 Prisma 时额外跑：`PRISMA_SHADOW_DATABASE_URL=... pnpm --filter @softfactory/ci run gate:prisma`。
-改动涉及 `packages/core` / `apps/web/src` / lockfile 时额外跑：`pnpm turbo run test -- --coverage` + `gate:coverage`。
+按触发条件追加（不要无条件全跑）：
+
+| 改动涉及 | 追加 |
+| --- | --- |
+| `packages/db/prisma/**` | `PRISMA_SHADOW_DATABASE_URL=... pnpm --filter @softfactory/ci run gate:prisma` |
+| `packages/*/src/**`、`apps/*/src/**`、各包 `vitest.config.*`、lockfile | `pnpm test:coverage` + `pnpm --filter @softfactory/ci run gate:coverage` |
+| `apps/web/**`（路由/组件） | `pnpm turbo run build --filter @softfactory/web` + `gate:bundle` |
+| `infra/docker/**`、`infra/nginx/**`、`.github/workflows/**` | `node apps/ci/security/scan.mjs --tracked`（必跑，不要只看 diff） |
 
 ### 2.3 提交与 PR
 
@@ -73,7 +95,7 @@ gh pr create --base main --fill
 
 ### 2.4 合入条件（缺一不可）
 
-1. `gates/quality`、`gates/prisma`、`gates/test`、`gates/coverage`、`gates/build`、`gates/security` 全部通过。
+1. 以下 required checks 全部通过：`gates/quality`、`gates/prisma`、`gates/test`、`gates/coverage`、`gates/build`、`gates/security`、`gates/dependency-review`、`gates/docker`。
 2. PR 与 `main` 无冲突。
 3. 使用 **squash merge** 合入，合入后删除远端分支。
 
@@ -105,6 +127,49 @@ gh pr merge <number> --squash --delete-branch
 - PR 默认 `--affected`（只跑受影响包），依赖 `fetch-depth: 0` 与 `TURBO_SCM_BASE`。
 - pnpm 版本**只在 `package.json#packageManager` 定义**，工作流不要再传 `pnpm-version`。
 - 覆盖率 baseline 与体积 baseline 通过 Actions cache 从 `main` 传递；无 baseline 时只做绝对阈值检查。
+- **所有 action 必须按 commit SHA 固定**（注释里写版本号），升级由 Dependabot 提 PR。新增 action 时不要写 `@v3` 这类浮动 tag。
+
+### 3.1 门禁分层（写代码时就按这个对齐）
+
+| 层 | 门禁 | 触发 |
+| --- | --- | --- |
+| 快速 | `gates/quality`：lint、typecheck、复杂度、架构、proxy、版本基线 | 每次 PR |
+| 数据 | `gates/prisma`：迁移漂移 + 在独立空库真实 `migrate deploy` | 每次 PR |
+| 正确性 | `gates/test`（affected）、`gates/coverage`（全仓汇总） | 每次 PR / 变动时 |
+| 构建 | `gates/build`：affected 构建 + 路由体积预算 | 每次 PR |
+| 安全 | `gates/security`：L1 密钥 / L2 代码 / L3 依赖 / L4 基础设施 | 每次 PR |
+| 安全 | `gates/dependency-review`：本 PR 新增依赖的 CVE 与许可证 | PR |
+| 交付 | `gates/docker`：web / worker 镜像可构建 | 每次 PR |
+| 全量 | nightly：全量测试、严格迁移、镜像漏洞扫描 | 每日 |
+
+**多层漏洞模型（写代码前先自查，别等 CI 报）：**
+
+- **L1 secrets**：任何密钥、token、连接串都不许进仓库；示例值放 `.env.example` 且用占位符。
+- **L2 code**：不用 `eval`/`new Function`、不拼接 shell、不用 `dangerouslySetInnerHTML`、
+  不关 TLS 校验、不用 MD5/SHA1 做安全用途、不在 `$queryRaw` 模板里插值、不用 `Math.random` 生成 token。
+- **L3 deps**：新增依赖先确认无高危 CVE；升大版本要单独 PR。
+- **L4 infra**：Dockerfile 固定基础镜像 tag + 非 root 用户；compose 生产口令走环境变量；nginx 必须带安全响应头。
+
+误报只能通过 `apps/ci/security/rules.json` 的 `allowlist`（含 `reason` 与 `expires`）精确豁免，禁止删规则、降等级或 `continue-on-error`。
+
+### 3.2 本地看门禁怎么跑（别全量重跑）
+
+CI 的每个 job 都能在本地复现，但**按改动范围**挑最小的那条：
+
+```bash
+node apps/ci/security/scan.mjs --tracked       # 改代码/配置后最便宜的检查，先跑这个
+pnpm --filter @softfactory/ci run gate:complexity   # 只改了函数逻辑时
+pnpm test:coverage                              # 改了含测试的 src 时（比 pnpm test 慢）
+```
+
+### 3.3 提高效率的硬规则（给 Agent 自己）
+
+1. **一次只开一个工作树**，同一任务内不要反复 `pnpm install`；依赖没变就不要重装。
+2. **不要重复跑同一条门禁**：本地跑过且通过、之后没有新的相关改动的，提交前不要重跑。
+3. **先跑最便宜的检查**（`scan.mjs` → lint/typecheck → 单测 → 构建），失败即停，修完再继续。
+4. **CI 红灯先读日志**：`gh run view <id> --log-failed`，不要靠猜或整批重跑。
+5. **不要为"让 CI 变绿"而重写无关文件**；只改与失败原因直接相关的行。
+6. 本地无法复现的（Docker 构建、Trivy、dependency-review）交给 CI，不要在本机长时间试错。
 
 ---
 

@@ -12,7 +12,9 @@
     "coverage:merge": "node scripts/merge-coverage.mjs",
     "gate:coverage": "node scripts/merge-coverage.mjs && node scripts/compare-coverage.mjs",
     "gate:bundle": "node scripts/check-bundle-budget.mjs",
-    "gate:versions": "node scripts/check-version-baseline.mjs"
+    "gate:versions": "node scripts/check-version-baseline.mjs",
+    "gate:security": "node security/scan.mjs --tracked",
+    "gate:actions": "node scripts/check-action-pins.mjs"
   },
   "devDependencies": {
     "dependency-cruiser": "^16.10.0",

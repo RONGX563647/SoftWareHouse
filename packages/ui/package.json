@@ -10,13 +10,14 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit",
-    "test": "echo \"no ui tests yet\""
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "clsx": "2.1.1",
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }

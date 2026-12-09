@@ -1,0 +1,34 @@
+{
+  "$comment": "分层漏洞过滤策略。规则 id 用于 allowlist 精确豁免，请勿复用。",
+  "layers": {
+    "secrets": { "block": true },
+    "code": { "block": true },
+    "dependencies": { "block": ["critical", "high"], "warn": ["moderate", "medium"] },
+    "infra": { "block": true }
+  },
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.min.js",
+    "**/*.lock",
+    "pnpm-lock.yaml",
+    "**/*.snap",
+    "文档/原型图/**"
+  ],
+  "allowlist": [
+    {
+      "rule": "secrets/placeholder",
+      "path": ".env.example",
+      "reason": "示例文件使用占位值，不含真实凭据",
+      "expires": "2099-12-31"
+    },
+    {
+      "rule": "code/dangerously-set-html",
+      "path": "文档/**",
+      "reason": "文档与原型不参与运行时",
+      "expires": "2099-12-31"
+    }
+  ]
+}
