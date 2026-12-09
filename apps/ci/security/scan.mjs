@@ -17,7 +17,15 @@
  *   node apps/ci/security/scan.mjs --tracked  # 只扫描 git 跟踪的文件（CI 推荐）
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  fstatSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALL_RULES, CODE_RULES, INFRA_RULES, SECRET_RULES } from "./patterns.mjs";
@@ -116,9 +124,14 @@ function scanFile(abs) {
   if (isIgnored(rel)) return [];
   let text;
   try {
-    const { size } = statSync(abs);
-    if (size > MAX_BYTES) return [];
-    text = readFileSync(abs, "utf8");
+    // 用同一个 fd 取大小与内容，避免 stat 后再按路径打开（TOCTOU 竞态）。
+    const fd = openSync(abs, "r");
+    try {
+      if (fstatSync(fd).size > MAX_BYTES) return [];
+      text = readFileSync(fd, "utf8");
+    } finally {
+      closeSync(fd);
+    }
   } catch {
     return [];
   }
