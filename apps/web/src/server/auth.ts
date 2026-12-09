@@ -5,6 +5,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { AUDIT_ACTIONS, recordAudit } from "./audit";
 import { authConfig } from "./auth.config";
+import { resolveClientIp, trustedProxyHops } from "./client-ip";
 import { clearLoginFailures, isLoginLocked, recordLoginAttempt } from "./login-throttle";
 import { verifyPassword } from "./password";
 
@@ -36,9 +37,7 @@ interface RequestContext {
 
 function clientIp(request?: Request): string | null {
   if (!request) return null;
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || null;
-  return request.headers.get("x-real-ip");
+  return resolveClientIp(request.headers, trustedProxyHops(process.env.TRUSTED_PROXY_HOPS));
 }
 
 function requestContext(request?: Request): RequestContext {

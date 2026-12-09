@@ -47,7 +47,7 @@ export default async function SettingsPage() {
     tabs.push({
       value: "members",
       label: "成员",
-      content: <MembersPanel canManage members={members} />,
+      content: <MembersPanel canManage members={members} viewerRole={user.orgRole} />,
     });
   }
   tabs.push({

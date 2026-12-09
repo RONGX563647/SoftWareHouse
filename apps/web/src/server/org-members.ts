@@ -1,5 +1,5 @@
 import { db, type OrgRole as DbOrgRole } from "@softfactory/db";
-import type { OrgRole } from "@softfactory/core";
+import { canAssignRole, canManageRole, type OrgRole } from "@softfactory/core";
 
 export interface MemberView {
   id: string;
@@ -115,7 +115,12 @@ export class MemberOperationError extends Error {
   constructor(
     message: string,
     readonly code:
-      "last_owner" | "self_forbidden" | "not_found" | "duplicate_email" | "invalid_input",
+      | "last_owner"
+      | "self_forbidden"
+      | "not_found"
+      | "duplicate_email"
+      | "invalid_input"
+      | "insufficient_rank",
   ) {
     super(message);
     this.name = "MemberOperationError";
@@ -135,14 +140,65 @@ async function countOwners(tenantId: string): Promise<number> {
   return db.orgMember.count({ where: { orgId: tenantId, role: "OWNER" } });
 }
 
+/** 操作者的组织角色；不在组织内直接拒绝。 */
+async function actorRole(tenantId: string, actorId: string): Promise<OrgRole> {
+  const membership = await db.orgMember.findUnique({
+    where: { orgId_userId: { orgId: tenantId, userId: actorId } },
+    select: { role: true },
+  });
+  if (!membership) throw new MemberOperationError("成员不存在", "not_found");
+  return toOrgRole(membership.role);
+}
+
+/**
+ * 层级校验：只能操作严格低于自己的角色。
+ *
+ * `canOrg` 只回答“能否管理成员”，本函数回答“能管理哪些成员”。
+ * 缺了这层，admin 就能降级 / 禁用 / 重置 owner 密码。
+ */
+async function assertCanManageTarget(
+  tenantId: string,
+  actorId: string,
+  targetRole: OrgRole,
+): Promise<void> {
+  const role = await actorRole(tenantId, actorId);
+  if (canManageRole(role, targetRole)) return;
+  throw new MemberOperationError("不能管理同级或更高角色的成员", "insufficient_rank");
+}
+
+/** 层级校验：不得授予同级或更高的角色（防自我提权）。 */
+async function assertCanAssignRole(
+  tenantId: string,
+  actorId: string,
+  nextRole: OrgRole,
+): Promise<void> {
+  const role = await actorRole(tenantId, actorId);
+  if (canAssignRole(role, nextRole)) return;
+  throw new MemberOperationError("不能授予同级或更高的角色", "insufficient_rank");
+}
+
+/** 读取目标成员在当前组织内的角色；不是成员则报错。 */
+async function requireMembershipRole(tenantId: string, userId: string): Promise<OrgRole> {
+  const membership = await db.orgMember.findUnique({
+    where: { orgId_userId: { orgId: tenantId, userId } },
+    select: { role: true },
+  });
+  if (!membership) throw new MemberOperationError("成员不存在", "not_found");
+  return toOrgRole(membership.role);
+}
+
 export async function inviteMember(
   tenantId: string,
+  actorId: string,
   input: { name: string; email: string; orgRole: OrgRole; department?: string; password: string },
 ): Promise<{ id: string }> {
   const email = input.email.trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new MemberOperationError("请输入有效的邮箱", "invalid_input");
   }
+
+  // 层级：不能通过“新建成员”绕过授予限制（否则 admin 可造一个 owner 再登录）
+  await assertCanAssignRole(tenantId, actorId, input.orgRole);
 
   const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) throw new MemberOperationError("该邮箱已被使用", "duplicate_email");
@@ -176,13 +232,13 @@ export async function updateMemberRole(
   orgRole: OrgRole,
 ): Promise<void> {
   const member = await assertMember(tenantId, userId);
-  const membership = await db.orgMember.findUnique({
-    where: { orgId_userId: { orgId: tenantId, userId: member.id } },
-    select: { role: true },
-  });
-  if (!membership) throw new MemberOperationError("成员不存在", "not_found");
+  const currentRole = await requireMembershipRole(tenantId, member.id);
 
-  if (membership.role === "OWNER" && orgRole !== "owner" && (await countOwners(tenantId)) <= 1) {
+  // 层级：不能动同级/更高角色，也不能把自己或他人提升到同级/更高
+  await assertCanManageTarget(tenantId, actorId, currentRole);
+  await assertCanAssignRole(tenantId, actorId, orgRole);
+
+  if (currentRole === "owner" && orgRole !== "owner" && (await countOwners(tenantId)) <= 1) {
     throw new MemberOperationError("至少保留一名所有者", "last_owner");
   }
 
@@ -211,11 +267,10 @@ export async function setMemberStatus(
     throw new MemberOperationError("不能禁用当前登录账号", "self_forbidden");
   }
 
-  const membership = await db.orgMember.findUnique({
-    where: { orgId_userId: { orgId: tenantId, userId: member.id } },
-    select: { role: true },
-  });
-  if (status === "disabled" && membership?.role === "OWNER" && (await countOwners(tenantId)) <= 1) {
+  const currentRole = await requireMembershipRole(tenantId, member.id);
+  await assertCanManageTarget(tenantId, actorId, currentRole);
+
+  if (status === "disabled" && currentRole === "owner" && (await countOwners(tenantId)) <= 1) {
     throw new MemberOperationError("至少保留一名启用状态的所有者", "last_owner");
   }
 
@@ -235,11 +290,10 @@ export async function removeMember(
     throw new MemberOperationError("不能移除当前登录账号", "self_forbidden");
   }
 
-  const membership = await db.orgMember.findUnique({
-    where: { orgId_userId: { orgId: tenantId, userId: member.id } },
-    select: { role: true },
-  });
-  if (membership?.role === "OWNER" && (await countOwners(tenantId)) <= 1) {
+  const currentRole = await requireMembershipRole(tenantId, member.id);
+  await assertCanManageTarget(tenantId, actorId, currentRole);
+
+  if (currentRole === "owner" && (await countOwners(tenantId)) <= 1) {
     throw new MemberOperationError("至少保留一名所有者", "last_owner");
   }
 
@@ -256,10 +310,15 @@ export async function removeMember(
 
 export async function resetMemberPassword(
   tenantId: string,
+  actorId: string,
   userId: string,
   newPassword: string,
 ): Promise<void> {
   const member = await assertMember(tenantId, userId);
+
+  const currentRole = await requireMembershipRole(tenantId, member.id);
+  await assertCanManageTarget(tenantId, actorId, currentRole);
+
   const { hashPassword, validatePasswordStrength } = await import("./password");
   const strengthError = validatePasswordStrength(newPassword);
   if (strengthError) throw new MemberOperationError(strengthError, "invalid_input");

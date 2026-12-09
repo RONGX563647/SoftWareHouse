@@ -21,6 +21,7 @@ import {
   type StatusFilter,
 } from "@/features/settings/components/members-toolbar";
 import type { MemberView } from "@/server/org-members";
+import type { OrgRole } from "@softfactory/core";
 import { useMemo, useState, useTransition } from "react";
 
 function Feedback({ result }: { result: ActionResult | null }) {
@@ -44,9 +45,12 @@ type Action = (formData: FormData) => Promise<ActionResult>;
 export function MembersPanel({
   members,
   canManage,
+  viewerRole,
 }: {
   members: MemberView[];
   canManage: boolean;
+  /** 当前登录账号的组织角色，用于前端隐藏改不动的行 */
+  viewerRole: OrgRole;
 }) {
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
@@ -105,6 +109,7 @@ export function MembersPanel({
           <MembersTable
             canManage={canManage}
             members={filtered}
+            viewerRole={viewerRole}
             onChangeRole={(userId, orgRole) =>
               submitWithId(updateMemberRoleAction, userId, { orgRole })
             }

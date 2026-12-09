@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { ORG_ROLE_LABELS, type OrgRole } from "@softfactory/core";
+import { ORG_ROLE_LABELS, canAssignRole, canManageRole, type OrgRole } from "@softfactory/core";
 import { MemberStatusBadge } from "@/features/settings/components/member-dialogs";
 import type { MemberView } from "@/server/org-members";
 
@@ -35,6 +35,8 @@ function formatDate(value: Date | string | null): string {
 interface MemberRowProps {
   member: MemberView;
   canManage: boolean;
+  /** 当前登录账号的角色，用于判断该行是否可编辑（后端仍会再校验） */
+  viewerRole: OrgRole;
   onChangeRole: (userId: string, orgRole: OrgRole) => void;
   onToggleStatus: (member: MemberView) => void;
   onResetPassword: (member: MemberView) => void;
@@ -44,12 +46,16 @@ interface MemberRowProps {
 export function MemberRow({
   member,
   canManage,
+  viewerRole,
   onChangeRole,
   onToggleStatus,
   onResetPassword,
   onRemove,
 }: MemberRowProps) {
-  const editable = canManage && !member.isSelf;
+  // 层级：不能动同级或更高角色，也不能操作自己
+  const editable = canManage && !member.isSelf && canManageRole(viewerRole, member.orgRole);
+  // 角色下拉里只列出自己有权授予的选项，避免选中后被后端拒绝
+  const assignableRoles = ORG_ROLES.filter((role) => canAssignRole(viewerRole, role));
 
   return (
     <TableRow>
@@ -77,7 +83,7 @@ export function MemberRow({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {ORG_ROLES.map((role) => (
+              {assignableRoles.map((role) => (
                 <SelectItem key={role} value={role}>
                   {ORG_ROLE_LABELS[role]}
                 </SelectItem>
