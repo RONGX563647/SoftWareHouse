@@ -1,11 +1,25 @@
-node_modules
-.pnpm-store
-.next
-dist
-coverage
+# Docker 构建上下文过滤。
+#
+# 注意：Docker 的 .dockerignore 按"相对仓库根的完整路径"匹配，`node_modules`
+# 只匹配根目录那一层。各 workspace 包自带的 node_modules（在 Windows 上是
+# 主机文件系统里的链接）必须用 `**/node_modules` 排除，否则 `COPY . .` 会把
+# 它们覆盖到镜像里，破坏 pnpm 在容器内建好的符号链接（表现为 prisma 的
+# build/index.js 找不到）。
+**/node_modules
+**/.pnpm-store
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
 .git
 .github
 文档
 *.md
-.env
-.env.*
+**/.env
+**/.env.*
+**/.data
+**/.idea
+**/.workbuddy
+**/.DS_Store
+**/Thumbs.db

@@ -11,9 +11,17 @@
 ## Git 规则（强制，详见 CLAUDE.md）
 
 6. **改代码必须开工作树 + 新分支**：`git worktree add` 到仓库同级目录，分支命名 `type/slug`。禁止直接在 `main` 上改。
-7. **必须走 PR**：`gh pr create --base main`，CI 六道门禁全绿才可合入。
+7. **必须走 PR**：`gh pr create --base main`，八道门禁全绿才可合入（`quality` / `prisma` / `test` / `coverage` / `build` / `security` / `dependency-review` / `docker`）。
 8. **只 squash 合入**：`gh pr merge <n> --squash --delete-branch`；`main` 已开分支保护，直推会被拒绝，不要尝试强推。
 9. **CI 红灯不合入**：失败先看日志（`gh run view <id> --log-failed`），在同一分支补提交；不得降低门禁阈值或跳过检查。
+
+## 效率规则
+
+10. **先跑最便宜的检查**：改完先 `node apps/ci/security/scan.mjs --tracked`，再 lint/typecheck，最后单测/构建；失败即停，不要跑完一整套再修。
+11. **按改动范围选门禁**：见 CLAUDE.md §2.2 的触发表，没触及的不要重跑。
+12. **依赖没变就不重装**：同一工作树内不要反复 `pnpm install`。
+13. **不重复跑已通过的检查**：本地通过且之后没有相关改动，提交前不用再跑一遍。
+14. **不要为变绿改无关代码**，也不要用 `continue-on-error`、降阈值、删规则绕过门禁；安全误报走 `apps/ci/security/rules.json` 的 allowlist（含 reason + expires）。
 
 ## 备注
 

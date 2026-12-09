@@ -12,8 +12,7 @@
       "dependsOn": ["^typecheck"]
     },
     "test": {
-      "dependsOn": ["^test"],
-      "outputs": ["coverage/**"]
+      "dependsOn": ["^test"]
     },
     "test:integration": {
       "dependsOn": ["^test:integration"]
@@ -21,9 +20,6 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
-    },
-    "test:e2e": {
-      "dependsOn": ["^build"]
     }
   }
 }

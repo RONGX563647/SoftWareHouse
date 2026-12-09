@@ -13,18 +13,20 @@
 | 层       | 门禁                                      | 命令 / 文件                                                        | PR 阻塞                      |
 | -------- | ----------------------------------------- | ------------------------------------------------------------------ | ---------------------------- |
 | 快速     | Lint / Typecheck                          | `turbo run lint typecheck --affected`                              | ✅                           |
-| 快速     | Prisma schema / migration 漂移            | `scripts/check-prisma-migrations.mjs`                              | ✅                           |
-| 快速     | Next.js `proxy.ts` / `middleware.ts` 共存 | `scripts/check-proxy-boundaries.mjs`                               | ✅                           |
-| 正确性   | 单元测试 + 覆盖率                         | `turbo run test --affected -- --coverage` + `compare-coverage.mjs` | ✅（core 硬阈值、下降 >2pt） |
+| 快速     | 4 个静态门禁（复杂度/架构/proxy/版本）    | 合并为一个 step，见 `ci.yml#quality`                               | ✅                           |
+| 快速     | Prisma 漂移 + 在全新库真实 apply          | `scripts/check-prisma-migrations.mjs`                              | ✅                           |
+| 正确性   | 单元测试（affected，快）                  | `turbo run test --affected`                                        | ✅                           |
+| 正确性   | 全仓覆盖率（按包合并）                    | `gate:coverage`（merge + compare）                                 | ✅（core 硬阈值、下降 >2pt） |
 | 正确性   | 构建                                      | `turbo run build --affected`                                       | ✅                           |
-| 可维护性 | 复杂度                                    | `configs/eslint.gates.mjs`                                         | ✅                           |
-| 可维护性 | 架构依赖方向                              | `configs/dependency-cruiser.cjs`                                   | ✅                           |
-| 版本基线 | Node/pnpm/精确版本                        | `scripts/check-version-baseline.mjs`                               | ✅                           |
 | 性能     | 路由首屏 JS 增长                          | `scripts/check-bundle-budget.mjs`                                  | ✅（>10%，有 baseline 时）   |
-| 安全     | 依赖漏洞                                  | `pnpm audit --audit-level=high`                                    | ✅（High/Critical）          |
-| 安全     | 密钥泄露                                  | gitleaks                                                           | ✅                           |
-| 安全     | SAST                                      | CodeQL                                                             | ⚠️ 初期不设为 required       |
-| 全量     | 全量构建 / E2E / 严格迁移                 | `nightly.yml`                                                      | 发布前阻断，不阻塞 PR        |
+| 安全 L1/L2/L4 | 自研分层源码扫描                     | `security/scan.mjs`                                                | ✅                           |
+| 安全 L3  | 依赖漏洞                                  | `pnpm audit` + Trivy fs                                            | ✅（High/Critical）          |
+| 安全 L3  | PR 新增依赖审查                           | `dependency-review-action`                                         | ✅                           |
+| 安全     | 密钥泄露（兜底）                          | gitleaks + `.gitleaks.toml`                                        | ✅                           |
+| 安全     | SAST                                      | CodeQL（无构建模式）                                               | ⚠️ 观察中，不设为 required    |
+| 供应链   | action 固定到 SHA                         | `scripts/check-action-pins.mjs`                                    | ✅                           |
+| 交付     | Docker 镜像可构建                         | `gates/docker`                                                     | ✅（镜像输入变化时执行）      |
+| 全量     | 全量构建 / 严格迁移 / 镜像扫描            | `nightly.yml`                                                      | 每日 / 发布前阻断             |
 
 **Required status checks**（已在 `main` 分支保护中强制）：
 
@@ -35,6 +37,8 @@ gates/test
 gates/coverage
 gates/build
 gates/security
+gates/dependency-review
+gates/docker
 ```
 
 > 分支保护开启 `enforce_admins`：管理员也必须通过 PR 合入，直推 `main` 会被拒绝。
@@ -75,10 +79,12 @@ Git 历史（工作流已使用 `fetch-depth: 0`），否则 affected 集合会�
 
 `apps/ci/scripts/check-prisma-migrations.mjs` 支持两种模式：
 
-### PR：shadow database + `migrate diff`
+### PR：shadow database + `migrate diff` + 真实 apply
 
 ```bash
 PRISMA_SHADOW_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/shadow?schema=public \
+PRISMA_APPLY=1 \
+PRISMA_APPLY_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/shadow_deploy?schema=public \
   node apps/ci/scripts/check-prisma-migrations.mjs
 ```
 
@@ -86,6 +92,14 @@ PRISMA_SHADOW_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/shadow?
 一个可重置的 shadow database 来重放 migration。**不要相信“完全不需要数据库”**
 的说法——Prisma 的这个模式需要 shadow URL。没有 URL 时脚本会失败并提示，
 不会静默放过。
+
+`PRISMA_APPLY=1` 时再在一个**独立空库**上执行 `migrate deploy`，然后把结果
+与 `schema.prisma` 对比。这一步能拦住"语法合法但跑不通"的迁移（缺扩展、
+先 DROP 后 ADD 同名约束等）。
+
+> 为什么另开一个库：`--from-migrations` 会在 shadow 库留下对象，复用它做
+> `migrate deploy` 会撞 P3005（schema not empty）。脚本默认从 shadow 库名
+> 派生 `<db>_deploy`，也可用 `PRISMA_APPLY_DATABASE_URL` 显式指定。
 
 ### nightly：真实迁移 + 对比数据库
 
@@ -106,36 +120,37 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/softfactory?schema=pu
 
 ## 4. 覆盖率
 
-Vitest 必须输出 Istanbul `json-summary`。将
-`apps/ci/configs/vitest.coverage.ts` 合并到根/应用 Vitest 配置，确保产物
-位于仓库根：
+每个包在自己的目录下产出 `coverage/coverage-summary.json`（Vitest 默认位置），
+`gate:coverage` 先由 `scripts/merge-coverage.mjs` 合并成仓库根一份，再交给
+`scripts/compare-coverage.mjs` 校验。
 
-```
-coverage/coverage-summary.json
-```
+> 不要把这些报告都指到仓库根：多个包并行写入会互相覆盖，只剩最后一个包，
+> 门禁会据此报出假回归/假达标。`packages/core/vitest.config.ts` 已删掉
+> `reportsDirectory`，保持默认。
 
 阈值：
 
 - `packages/core`：语句/分支/函数/行 ≥ 80%，**阻断**
 - 全仓：语句 60% / 分支 50% / 函数 60% / 行 60%，**趋势警告**
-- 相比 `main` baseline 下降 > 2pt，**阻断**
+- 相比 `main` baseline 下降 > 2pt，**阻断**（global 只比双方共有的文件，
+  避免新增未测代码把分母变化误判成回归）
 
 为什么没有直接在 `--affected` 的测试里跑覆盖率：affected 测试只加载部分包，
 生成的 `coverage-summary.json` 不完整，容易制造“假下降/假达标”。因此：
 
 - `gates/test`：affected 单元测试，**快速反馈，不计算覆盖率**
-- `gates/coverage`：当 PR 触及 `packages/core`、`apps/web/src`、Vitest 配置或
-  lockfile 时，跑**全量**单元测试并计算覆盖率；其他 PR 直接通过
+- `gates/coverage`：当 PR 触及 `packages/**`、`apps/**/src/**`、各包 Vitest
+  配置、覆盖脚本或 lockfile 时，跑**全量**单元测试并合并覆盖率；其他 PR 直接通过
 - `main` push 与 nightly 始终跑全量覆盖率
+
+所有包的 `test` 脚本都必须是真实的 `vitest run`（`--passWithNoTests` 允许暂时
+没有测试），不要用 `echo` 占位——那样测试门禁等于没跑。
 
 Baseline 通过 GitHub Actions cache 传递：
 
 - `main` 每次成功测试后写入 `coverage-baseline-main-<sha>` 缓存；
 - PR 通过 `restore-keys` 恢复 base 分支最近一次 baseline；
 - 首次运行没有 baseline 时只做绝对阈值检查，并在日志中明确提示。
-
-> 大型 Monorepo 若在多个包内各自生成 coverage，需要先在根层合并为一份
-> `coverage-summary.json`，否则该门禁会失败。
 
 ---
 
@@ -233,7 +248,7 @@ apps/web
 根 `turbo.json` 需要包含以下任务定义（当前仓库已就绪）：
 
 - `typecheck` 依赖 `^typecheck`
-- `test` 依赖 `^test`，输出 `coverage/**`
+- `test` 依赖 `^test`（各包把覆盖率写到自己的 `coverage/`，不设 `outputs`）
 - `build` 依赖 `^build`，输出 `.next/**` 且排除 `.next/cache/**`
 
 ---
@@ -277,9 +292,9 @@ pnpm --filter @softfactory/ci run gate:bundle
 
 ---
 
-## 6. 已知陷阱与修复记录
+## 12. 已知陷阱与修复记录
 
-### 6.1 多包覆盖率互相覆盖（已修复）
+### 12.1 多包覆盖率互相覆盖（已修复）
 
 **症状**：`gates/coverage` 报 `global statements dropped 96pt (baseline 100% -> 3.91%)`，
 但每个包单独跑测试都是 100%。
@@ -293,7 +308,7 @@ pnpm --filter @softfactory/ci run gate:bundle
 `scripts/merge-coverage.mjs` 在根层合并为 `coverage/coverage-summary.json`。
 `gate:coverage` 现在是 `merge-coverage.mjs && compare-coverage.mjs`。
 
-### 6.2 覆盖率下降比较的"分母变化"（已修复）
+### 12.2 覆盖率下降比较的"分母变化"（已修复）
 
 **症状**：PR 新增 `apps/web/src/**` 的 500+ 条语句（多数暂无测试）时，
 全局 statements 从 100% 掉到 12%，触发 `existing files ... dropped`。
@@ -305,7 +320,7 @@ pnpm --filter @softfactory/ci run gate:bundle
 current 共有文件**；`packages/core` 仍按当前口径硬性阻断，全局绝对阈值
 仍然作用于全部文件（不达标只预警）。阈值一个都没放宽。
 
-### 6.3 gitleaks 误报演示密码（已修复）
+### 12.3 gitleaks 误报演示密码（已修复）
 
 **症状**：`gates/security` 报 `packages/db/prisma/seed.ts:79` 命中
 `generic-api-key`。

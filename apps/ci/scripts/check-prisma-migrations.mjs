@@ -41,12 +41,26 @@ function fail(message) {
   process.exit(1);
 }
 
-function run(args, label) {
+function withSchema(url, schemaName) {
+  const parsed = new URL(url);
+  parsed.searchParams.set("schema", schemaName);
+  return parsed.toString();
+}
+
+function deriveApplyUrl(shadowUrl) {
+  const parsed = new URL(shadowUrl);
+  const current = parsed.pathname.replace(/^\//, "") || "postgres";
+  if (!current.endsWith("_deploy")) parsed.pathname = `/${current}_deploy`;
+  parsed.searchParams.set("schema", "public");
+  return parsed.toString();
+}
+
+function run(args, label, envOverride) {
   console.log(`\n[prisma-gate] $ pnpm ${args.join(" ")}`);
   const result = spawnSync(pnpm, ["exec", "prisma", ...args], {
     cwd: prismaCwd,
     stdio: "inherit",
-    env: process.env,
+    env: { ...process.env, ...envOverride },
     shell: process.platform === "win32",
   });
   if (result.error) fail(`${label}: ${result.error.message}`);
@@ -97,5 +111,34 @@ run([
   shadowUrl,
   "--exit-code",
 ], "migrate diff (migrations -> schema)");
+
+// 仅"迁移文件 vs schema"一致还不够：语法正确但无法在真实库上执行的迁移
+//（例如依赖未启用的扩展、先 DROP 后 ADD 同名约束）只会在 deploy 时炸。
+// 因此在一个全新的数据库上真实执行 migrate deploy，再对比结果与 schema。
+if (process.env[prisma.applyEnv] === "1") {
+  // --from-migrations 会在 shadow 库的 public schema 留下对象，复用会撞 P3005。
+  // 换一个独立数据库（默认由 shadow 库名加 _deploy 后缀派生）从零 deploy，
+  // 避免依赖 migrate reset（交互式破坏性命令在 CI 中不可用）。
+  const applyUrl =
+    process.env[prisma.applyDatabaseUrlEnv] || withSchema(deriveApplyUrl(shadowUrl), "public");
+  run(
+    ["migrate", "deploy", "--schema", schema],
+    "migrate deploy (fresh database)",
+    { [prisma.databaseUrlEnv]: applyUrl }
+  );
+  run(
+    [
+      "migrate",
+      "diff",
+      "--from-url",
+      applyUrl,
+      "--to-schema-datamodel",
+      schema,
+      "--exit-code",
+    ],
+    "migrate diff (deployed database -> schema)"
+  );
+  console.log("\n[prisma-gate] ✓ migrations apply cleanly on a real database");
+}
 
 console.log("\n[prisma-gate] ✓ no schema drift detected");

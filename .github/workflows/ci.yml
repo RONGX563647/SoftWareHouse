@@ -1,5 +1,7 @@
 name: CI
 
+# 合入前门禁。所有 action 按 commit SHA 固定，防止上游 tag 被篡改（供应链攻击）；
+# 升级时由 Dependabot 提 PR 改 SHA。
 on:
   pull_request:
     branches: [main]
@@ -11,6 +13,7 @@ permissions:
   contents: read
   pull-requests: read
 
+# 同一 PR 的新推送会取消旧运行，避免排队拖慢反馈。
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -19,7 +22,7 @@ env:
   NODE_VERSION: "24"
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-  # Turborepo uses these to compute the affected package set on PRs.
+  # Turborepo 用这两个变量计算受影响的包集合。
   TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || '' }}
   TURBO_SCM_HEAD: ${{ github.sha }}
   TURBO_AFFECTED: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
@@ -28,8 +31,9 @@ jobs:
   quality:
     name: gates/quality
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: ./apps/ci/actions/setup
@@ -39,75 +43,53 @@ jobs:
         run: pnpm turbo run lint $TURBO_AFFECTED
       - name: Typecheck (affected)
         run: pnpm turbo run typecheck $TURBO_AFFECTED
-      - name: Complexity gate
-        run: pnpm --filter @softfactory/ci run gate:complexity
-      - name: Architecture boundaries
-        run: pnpm --filter @softfactory/ci run gate:architecture
-      - name: Next.js proxy boundary
-        run: pnpm --filter @softfactory/ci run gate:proxy
-      - name: Version baseline
-        run: pnpm --filter @softfactory/ci run gate:versions
-
-  prisma:
-    name: gates/prisma
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
-    env:
-      PRISMA_SHADOW_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/shadow?schema=public
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: ./apps/ci/actions/setup
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: Create disposable shadow database
-        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE shadow;"
-      - name: Prisma schema / migration drift
-        run: pnpm --filter @softfactory/ci run gate:prisma
+      # 四个静态门禁都是纯 Node 脚本，合并在一步里，省掉 3 次 step 启动开销。
+      - name: Static gates
+        run: |
+          pnpm --filter @softfactory/ci run gate:complexity
+          pnpm --filter @softfactory/ci run gate:architecture
+          pnpm --filter @softfactory/ci run gate:proxy
+          pnpm --filter @softfactory/ci run gate:versions
 
   changes:
     name: gates/changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       coverage: ${{ steps.filter.outputs.coverage }}
+      docker: ${{ steps.filter.outputs.docker }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dorny/paths-filter@15192bc058cc28a13dbf6cde61f19e18988b7af6 # v3
         id: filter
         with:
           filters: |
             coverage:
-              - 'packages/core/**'
-              - 'apps/web/src/**'
-              - 'vitest.config.*'
+              - 'packages/**'
+              - 'apps/**/src/**'
               - 'packages/*/vitest.config.*'
               - 'apps/*/vitest.config.*'
               - 'pnpm-lock.yaml'
-              - 'apps/ci/configs/vitest.coverage.ts'
               - 'apps/ci/scripts/merge-coverage.mjs'
               - 'apps/ci/scripts/compare-coverage.mjs'
+            # 镜像只在"构建输入"变化时重建：Dockerfile、依赖图、TS 配置。
+            # 单纯改业务代码由 gates/build 覆盖，不必每 PR 构建镜像。
+            docker:
+              - 'infra/docker/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - 'tsconfig.base.json'
+              - 'package.json'
+              - 'apps/**/package.json'
+              - 'packages/**/package.json'
 
   test:
     name: gates/test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: ./apps/ci/actions/setup
@@ -120,8 +102,9 @@ jobs:
     name: gates/coverage
     needs: changes
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Decide whether full coverage is required
@@ -139,13 +122,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Restore coverage baseline
         if: steps.scope.outputs.run == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/ci/baseline
           key: coverage-baseline-${{ github.base_ref || 'main' }}-${{ github.sha }}
           restore-keys: |
             coverage-baseline-${{ github.base_ref || 'main' }}-
-      - name: Full unit tests with coverage
+      # 全量单元测试；各包把 coverage-summary.json 写在自己的目录下，
+      # 由下一步的 gate:coverage 合并（merge-coverage.mjs），避免互相覆盖。
+      - name: Unit tests with coverage (full)
         if: steps.scope.outputs.run == 'true'
         run: pnpm turbo run test -- --coverage
       - name: Coverage gate
@@ -159,7 +144,7 @@ jobs:
           cp coverage/coverage-summary.json apps/ci/baseline/coverage-summary.json
       - name: Save coverage baseline cache (main)
         if: steps.scope.outputs.run == 'true' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/ci/baseline
           key: coverage-baseline-main-${{ github.sha }}
@@ -170,15 +155,16 @@ jobs:
   build:
     name: gates/build
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Restore bundle baseline
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/ci/baseline
           key: bundle-baseline-${{ github.base_ref || 'main' }}-${{ github.sha }}
@@ -197,27 +183,150 @@ jobs:
           fi
       - name: Save bundle baseline cache (main)
         if: github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/ci/baseline
           key: bundle-baseline-main-${{ github.sha }}
 
-  security:
-    name: gates/security
+  prisma:
+    name: gates/prisma
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PRISMA_SHADOW_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/shadow?schema=public
+      # 在一个全新的数据库上真实执行 migrate deploy，捕获"迁移能解析但跑不通"的情况。
+      PRISMA_APPLY: "1"
+      PRISMA_APPLY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/shadow_deploy?schema=public
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Dependency audit
-        run: pnpm audit --audit-level=high
-      - name: Secret scan
-        uses: gitleaks/gitleaks-action@v2
+      - name: Create disposable databases
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres \
+            -c "CREATE DATABASE shadow;" -c "CREATE DATABASE shadow_deploy;"
+      - name: Prisma drift + real apply
+        run: pnpm --filter @softfactory/ci run gate:prisma
+
+  security:
+    name: gates/security
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # gitleaks 需要在 PR 上写评论；其余步骤只需要读权限。
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: ./apps/ci/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # L1 硬编码凭据 / L2 危险代码 / L4 基础设施配置：自研规则，确定性、无网络依赖。
+      - name: Layered source scan (L1/L2/L4)
+        run: node apps/ci/security/scan.mjs --tracked
+      # 供应链：workflow 内的 action 必须是不可变 SHA 引用。
+      - name: Action pinning
+        run: pnpm --filter @softfactory/ci run gate:actions
+      # L1 兜底：gitleaks 覆盖历史提交与熵值型密钥，弥补自研规则的正则盲区。
+      - name: Secret scan (L1, gitleaks)
+        uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
           # 仓库根 .gitleaks.toml：默认规则 + 经评审的少量例外（见文件内注释）
           GITLEAKS_CONFIG: .gitleaks.toml
+      # L3 依赖漏洞：pnpm audit 覆盖 lockfile 中的已知 CVE。
+      - name: Dependency audit (L3)
+        run: pnpm audit --audit-level=high
+      # L3/L4 补充：Trivy 扫依赖与 IaC 配置（镜像漏洞在 nightly 里查）。
+      # 密钥已由 L1 两个工具覆盖，这里不再重复扫，降低误报噪音。
+      - name: Trivy filesystem scan (L3/L4)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          # skip-dirs 与 .dockerignore 同源陷阱：`node_modules` 只匹配根目录。
+          # 必须写 `**/node_modules`，否则各包的依赖会被当成源码扫一遍，
+          # 报出大量与运行时无关的 dev 依赖漏洞。
+          skip-dirs: >-
+            **/node_modules,**/.next,**/coverage,**/dist,**/.turbo,
+            **/.pnpm-store,文档
+
+  dependency-review:
+    name: gates/dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 失败时需要在 PR 里留摘要评论。
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # 只审查本 PR 新增/升级的依赖，阻止引入已知高危漏洞或许可证风险。
+      - uses: actions/dependency-review-action@da24556b548a50705dd671f47852072ea4c105d9 # v4.7.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime
+          comment-summary-in-pr: on-failure
+          allow-licenses: >-
+            MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, Unlicense,
+            CC0-1.0, CC-BY-4.0, Python-2.0, BlueOak-1.0.0, MPL-2.0,
+            LGPL-3.0-only, LGPL-3.0-or-later
+
+  docker:
+    name: gates/docker
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # 注意：不能用 job 级 if 跳过。required check 若被跳过，可能长期停在
+      # "Expected" 状态阻塞合入；改为 job 总是运行、步骤条件执行。
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        if: needs.changes.outputs.docker == 'true'
+      # 两个 Dockerfile 之前从未被构建过，出错要等到部署才暴露。
+      - name: Build web image
+        if: needs.changes.outputs.docker == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: infra/docker/web.Dockerfile
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      - name: Build worker image
+        if: needs.changes.outputs.docker == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: infra/docker/worker.Dockerfile
+          push: false
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker
+      - name: No Docker-relevant changes
+        if: needs.changes.outputs.docker != 'true'
+        run: echo "No Docker build inputs changed; image build skipped."

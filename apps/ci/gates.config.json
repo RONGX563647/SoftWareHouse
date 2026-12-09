@@ -3,7 +3,9 @@
   "pnpm": "10",
   "affected": {
     "enabledOnPullRequest": true,
-    "fullBuildBranches": ["main"]
+    "fullBuildBranches": [
+      "main"
+    ]
   },
   "coverage": {
     "summaryPath": "coverage/coverage-summary.json",
@@ -37,14 +39,29 @@
     "maxBuildTimeGrowthPercent": 20
   },
   "audit": {
-    "blockSeverities": ["critical", "high"]
+    "blockSeverities": [
+      "critical",
+      "high"
+    ]
   },
   "prisma": {
     "schema": "packages/db/prisma/schema.prisma",
     "migrations": "packages/db/prisma/migrations",
     "shadowDatabaseEnv": "PRISMA_SHADOW_DATABASE_URL",
     "strictEnv": "PRISMA_STRICT",
-    "databaseUrlEnv": "DATABASE_URL"
+    "databaseUrlEnv": "DATABASE_URL",
+    "applyEnv": "PRISMA_APPLY",
+    "applyDatabaseUrlEnv": "PRISMA_APPLY_DATABASE_URL"
+  },
+  "security": {
+    "sourceScan": "apps/ci/security/scan.mjs",
+    "rules": "apps/ci/security/rules.json",
+    "patterns": "apps/ci/security/patterns.mjs",
+    "auditLevel": "high",
+    "trivySeverities": [
+      "CRITICAL",
+      "HIGH"
+    ]
   },
   "requiredChecks": [
     "gates/quality",
@@ -52,6 +69,8 @@
     "gates/test",
     "gates/coverage",
     "gates/build",
-    "gates/security"
+    "gates/security",
+    "gates/dependency-review",
+    "gates/docker"
   ]
 }
