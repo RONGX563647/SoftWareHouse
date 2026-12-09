@@ -6,6 +6,7 @@ import {
   PROJECT_ROLE_PERMISSIONS,
   can,
   canOrg,
+  roleFor,
   type Actor,
   type OrgRole,
   type ProjectRole,
@@ -227,5 +228,30 @@ describe("表结构自洽", () => {
       const list = ORG_ROLE_PERMISSIONS[role];
       expect(new Set(list).size, `org role "${role}" has duplicates`).toBe(list.length);
     }
+  });
+});
+
+describe("脏角色兜底", () => {
+  // 权限表按 role 索引。运行时角色可能来自 DB 里的历史脏数据，
+  // 此时必须回退为「无任何权限」——不能抛错，更不能默认放行。
+  it("unknown org role grants nothing", () => {
+    const dirty = "superuser" as OrgRole;
+    for (const action of ORG_ACTIONS) {
+      expect(canOrg(dirty, action), `dirty org role + ${action}`).toBe(false);
+    }
+    expect(can({ id: "u", orgRole: dirty, projectRoles: {} }, "org:view_member")).toBe(false);
+  });
+
+  it("unknown project role grants nothing", () => {
+    const dirty = "intern" as ProjectRole;
+    expect(PROJECT_ROLE_PERMISSIONS[dirty]).toBeUndefined();
+    const actor: Actor = { id: "u", orgRole: "member", projectRoles: { p1: dirty } };
+    for (const action of PROJECT_ACTIONS) {
+      expect(can(actor, action, { projectId: "p1" }), `dirty project role + ${action}`).toBe(false);
+    }
+  });
+
+  it("roleFor is undefined without a projectId", () => {
+    expect(roleFor(memberOf("owner"), {})).toBeUndefined();
   });
 });

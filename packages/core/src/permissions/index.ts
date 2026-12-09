@@ -228,7 +228,7 @@ export function getProjectPermissionMatrix(): ProjectMatrixRow[] {
     label: ACTION_LABELS[action],
     roles: roles.reduce(
       (acc, role) => {
-        acc[role] = (PROJECT_ROLE_PERMISSIONS[role] ?? []).includes(action);
+        acc[role] = PROJECT_ROLE_PERMISSIONS[role].includes(action);
         return acc;
       },
       {} as Record<ProjectRole, boolean>,
