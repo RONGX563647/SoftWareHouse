@@ -10,21 +10,21 @@
 
 ## 1. 门禁分层
 
-| 层 | 门禁 | 命令 / 文件 | PR 阻塞 |
-| --- | --- | --- | --- |
-| 快速 | Lint / Typecheck | `turbo run lint typecheck --affected` | ✅ |
-| 快速 | Prisma schema / migration 漂移 | `scripts/check-prisma-migrations.mjs` | ✅ |
-| 快速 | Next.js `proxy.ts` / `middleware.ts` 共存 | `scripts/check-proxy-boundaries.mjs` | ✅ |
-| 正确性 | 单元测试 + 覆盖率 | `turbo run test --affected -- --coverage` + `compare-coverage.mjs` | ✅（core 硬阈值、下降 >2pt） |
-| 正确性 | 构建 | `turbo run build --affected` | ✅ |
-| 可维护性 | 复杂度 | `configs/eslint.gates.mjs` | ✅ |
-| 可维护性 | 架构依赖方向 | `configs/dependency-cruiser.cjs` | ✅ |
-| 版本基线 | Node/pnpm/精确版本 | `scripts/check-version-baseline.mjs` | ✅ |
-| 性能 | 路由首屏 JS 增长 | `scripts/check-bundle-budget.mjs` | ✅（>10%，有 baseline 时） |
-| 安全 | 依赖漏洞 | `pnpm audit --audit-level=high` | ✅（High/Critical） |
-| 安全 | 密钥泄露 | gitleaks | ✅ |
-| 安全 | SAST | CodeQL | ⚠️ 初期不设为 required |
-| 全量 | 全量构建 / E2E / 严格迁移 | `nightly.yml` | 发布前阻断，不阻塞 PR |
+| 层       | 门禁                                      | 命令 / 文件                                                        | PR 阻塞                      |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------ | ---------------------------- |
+| 快速     | Lint / Typecheck                          | `turbo run lint typecheck --affected`                              | ✅                           |
+| 快速     | Prisma schema / migration 漂移            | `scripts/check-prisma-migrations.mjs`                              | ✅                           |
+| 快速     | Next.js `proxy.ts` / `middleware.ts` 共存 | `scripts/check-proxy-boundaries.mjs`                               | ✅                           |
+| 正确性   | 单元测试 + 覆盖率                         | `turbo run test --affected -- --coverage` + `compare-coverage.mjs` | ✅（core 硬阈值、下降 >2pt） |
+| 正确性   | 构建                                      | `turbo run build --affected`                                       | ✅                           |
+| 可维护性 | 复杂度                                    | `configs/eslint.gates.mjs`                                         | ✅                           |
+| 可维护性 | 架构依赖方向                              | `configs/dependency-cruiser.cjs`                                   | ✅                           |
+| 版本基线 | Node/pnpm/精确版本                        | `scripts/check-version-baseline.mjs`                               | ✅                           |
+| 性能     | 路由首屏 JS 增长                          | `scripts/check-bundle-budget.mjs`                                  | ✅（>10%，有 baseline 时）   |
+| 安全     | 依赖漏洞                                  | `pnpm audit --audit-level=high`                                    | ✅（High/Critical）          |
+| 安全     | 密钥泄露                                  | gitleaks                                                           | ✅                           |
+| 安全     | SAST                                      | CodeQL                                                             | ⚠️ 初期不设为 required       |
+| 全量     | 全量构建 / E2E / 严格迁移                 | `nightly.yml`                                                      | 发布前阻断，不阻塞 PR        |
 
 **Required status checks**（已在 `main` 分支保护中强制）：
 
@@ -145,14 +145,14 @@ Baseline 通过 GitHub Actions cache 传递：
 
 `configs/eslint.gates.mjs`（ESLint 9 flat config）：
 
-| 规则 | 阈值 |
-| --- | --- |
-| `complexity` | 12 |
-| `max-depth` | 4 |
-| `max-params` | 5 |
-| `max-statements` | 30 |
-| `max-lines-per-function` | 120 |
-| `max-lines` | 500 |
+| 规则                     | 阈值 |
+| ------------------------ | ---- |
+| `complexity`             | 12   |
+| `max-depth`              | 4    |
+| `max-params`             | 5    |
+| `max-statements`         | 30   |
+| `max-lines-per-function` | 120  |
+| `max-lines`              | 500  |
 
 排除测试、生成代码、`.next`、`dist`、`coverage`。
 
@@ -204,12 +204,12 @@ apps/web/.next/diagnostics/route-bundle-stats.json
 
 ## 8. 安全
 
-| 检查 | 位置 | 说明 |
-| --- | --- | --- |
-| `pnpm audit --audit-level=high` | `ci.yml` | Critical/High 阻塞；Medium/Low 仅记录 |
-| gitleaks | `ci.yml` | 密钥泄露阻塞；组织仓库需配置 `GITLEAKS_LICENSE` |
-| CodeQL | `codeql.yml` | `security-extended`；初期不设为 required，观察误报后再收紧 |
-| Trivy / 镜像扫描 | 发布流水线 | 已在 nightly/发布阶段预留，避免拖慢 PR |
+| 检查                            | 位置         | 说明                                                       |
+| ------------------------------- | ------------ | ---------------------------------------------------------- |
+| `pnpm audit --audit-level=high` | `ci.yml`     | Critical/High 阻塞；Medium/Low 仅记录                      |
+| gitleaks                        | `ci.yml`     | 密钥泄露阻塞；组织仓库需配置 `GITLEAKS_LICENSE`            |
+| CodeQL                          | `codeql.yml` | `security-extended`；初期不设为 required，观察误报后再收紧 |
+| Trivy / 镜像扫描                | 发布流水线   | 已在 nightly/发布阶段预留，避免拖慢 PR                     |
 
 ---
 
@@ -274,3 +274,45 @@ pnpm --filter @softfactory/ci run gate:bundle
 4. **CodeQL 初期不阻塞**：先把误报率和规则集观察清楚，再设为 required。
 5. **`--affected` 的正确性依赖 Git 历史**：checkout 必须 `fetch-depth: 0`，
    且 `TURBO_SCM_BASE` 必须是 PR base SHA。
+
+---
+
+## 6. 已知陷阱与修复记录
+
+### 6.1 多包覆盖率互相覆盖（已修复）
+
+**症状**：`gates/coverage` 报 `global statements dropped 96pt (baseline 100% -> 3.91%)`，
+但每个包单独跑测试都是 100%。
+
+**原因**：`packages/core` 与 `apps/web` 的 Vitest 配置都把 `reportsDirectory`
+指向仓库根 `coverage/`。`turbo run test -- --coverage` 并行执行，后完成的包
+把前一个包的 `coverage-summary.json` 覆盖掉，最终汇总只剩一个包的文件。
+`compare-coverage.mjs` 拿这份残缺汇总与 `main` baseline 比较，得出假性回归。
+
+**修复**：各包写自己的 `coverage/coverage-summary.json`，由
+`scripts/merge-coverage.mjs` 在根层合并为 `coverage/coverage-summary.json`。
+`gate:coverage` 现在是 `merge-coverage.mjs && compare-coverage.mjs`。
+
+### 6.2 覆盖率下降比较的"分母变化"（已修复）
+
+**症状**：PR 新增 `apps/web/src/**` 的 500+ 条语句（多数暂无测试）时，
+全局 statements 从 100% 掉到 12%，触发 `existing files ... dropped`。
+
+**原因**：`global` 的 total 直接相减，把"新增未覆盖文件"当成回归。老代码
+一行没改、也没变差，只是分母变大了。
+
+**修复**：新增 `comparableTotals()`，global 下降检查只聚合 **baseline 与
+current 共有文件**；`packages/core` 仍按当前口径硬性阻断，全局绝对阈值
+仍然作用于全部文件（不达标只预警）。阈值一个都没放宽。
+
+### 6.3 gitleaks 误报演示密码（已修复）
+
+**症状**：`gates/security` 报 `packages/db/prisma/seed.ts:79` 命中
+`generic-api-key`。
+
+**原因**：本地 seed 用了固定弱口令（如 `password: "Owner12345"`），
+形状与 API key 相似。
+
+**修复**：新增根目录 `.gitleaks.toml`，在默认规则集之上只豁免
+`seed.ts` 中 `password: "<单词><数字>"` 形式的行。真实密钥
+（`sk-live-*`、`sk-proj-*` 等）依旧会被拦截。

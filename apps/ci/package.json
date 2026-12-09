@@ -9,7 +9,8 @@
     "gate:proxy": "node scripts/check-proxy-boundaries.mjs",
     "gate:complexity": "node scripts/check-complexity.mjs",
     "gate:architecture": "node scripts/check-architecture.mjs",
-    "gate:coverage": "node scripts/compare-coverage.mjs",
+    "coverage:merge": "node scripts/merge-coverage.mjs",
+    "gate:coverage": "node scripts/merge-coverage.mjs && node scripts/compare-coverage.mjs",
     "gate:bundle": "node scripts/check-bundle-budget.mjs",
     "gate:versions": "node scripts/check-version-baseline.mjs"
   },

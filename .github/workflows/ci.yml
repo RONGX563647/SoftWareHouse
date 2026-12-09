@@ -96,8 +96,12 @@ jobs:
               - 'packages/core/**'
               - 'apps/web/src/**'
               - 'vitest.config.*'
+              - 'packages/*/vitest.config.*'
+              - 'apps/*/vitest.config.*'
               - 'pnpm-lock.yaml'
               - 'apps/ci/configs/vitest.coverage.ts'
+              - 'apps/ci/scripts/merge-coverage.mjs'
+              - 'apps/ci/scripts/compare-coverage.mjs'
 
   test:
     name: gates/test
@@ -146,6 +150,7 @@ jobs:
         run: pnpm turbo run test -- --coverage
       - name: Coverage gate
         if: steps.scope.outputs.run == 'true'
+        # gate:coverage 先按包合并 coverage-summary.json，再与 baseline 比较。
         run: pnpm --filter @softfactory/ci run gate:coverage
       - name: Prepare coverage baseline (main)
         if: steps.scope.outputs.run == 'true' && github.ref == 'refs/heads/main'
@@ -214,3 +219,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          # 仓库根 .gitleaks.toml：默认规则 + 经评审的少量例外（见文件内注释）
+          GITLEAKS_CONFIG: .gitleaks.toml
