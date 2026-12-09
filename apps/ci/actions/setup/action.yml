@@ -1,21 +1,20 @@
 name: Setup SoftFactory CI
-description: Install pnpm/Node and restore dependencies with a frozen lockfile.
+description: Install Node and pnpm (pinned via package.json#packageManager) and restore dependencies with a frozen lockfile.
 inputs:
   node-version:
     description: Node.js version
     required: false
     default: "24"
-  pnpm-version:
-    description: pnpm version
-    required: false
-    default: "10"
 runs:
   using: composite
   steps:
+    # pnpm/action-setup@v4 resolves the pnpm version from
+    # package.json#packageManager. Passing an explicit `version` input as well makes
+    # the action fail with "Multiple versions of pnpm specified", so the version is
+    # pinned in exactly one place: package.json.
     - name: Setup pnpm
       uses: pnpm/action-setup@v4
       with:
-        version: ${{ inputs.pnpm-version }}
         run_install: false
 
     - name: Setup Node.js

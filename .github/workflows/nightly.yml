@@ -14,7 +14,6 @@ concurrency:
 
 env:
   NODE_VERSION: "24"
-  PNPM_VERSION: "10"
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
@@ -29,7 +28,6 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Full lint / typecheck / build
         run: pnpm turbo run lint typecheck build
       - name: Full unit tests with coverage
@@ -75,6 +73,5 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Apply migrations to a fresh database and diff schema
         run: pnpm --filter @softfactory/ci run gate:prisma

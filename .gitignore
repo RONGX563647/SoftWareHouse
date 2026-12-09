@@ -11,6 +11,16 @@ coverage/
 .env.local
 .env.*.local
 
+# 本地文件存储（packages/core LocalStorageAdapter 默认目录）
+.data/
+
+# IDE / 编辑器
+.idea/
+.vscode/
+
+# Agent 工具的本地工作目录
+.workbuddy/
+
 .DS_Store
 Thumbs.db
 

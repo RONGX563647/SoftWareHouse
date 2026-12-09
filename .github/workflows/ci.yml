@@ -17,7 +17,6 @@ concurrency:
 
 env:
   NODE_VERSION: "24"
-  PNPM_VERSION: "10"
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
   # Turborepo uses these to compute the affected package set on PRs.
@@ -36,7 +35,6 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Lint (affected)
         run: pnpm turbo run lint $TURBO_AFFECTED
       - name: Typecheck (affected)
@@ -76,7 +74,6 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Create disposable shadow database
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE shadow;"
       - name: Prisma schema / migration drift
@@ -112,7 +109,6 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Unit tests (affected)
         run: pnpm turbo run test $TURBO_AFFECTED
 
@@ -137,7 +133,6 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Restore coverage baseline
         if: steps.scope.outputs.run == 'true'
         uses: actions/cache/restore@v4
@@ -177,7 +172,6 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Restore bundle baseline
         uses: actions/cache/restore@v4
         with:
@@ -213,7 +207,6 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-          pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Dependency audit
         run: pnpm audit --audit-level=high
       - name: Secret scan

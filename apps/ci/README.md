@@ -26,7 +26,7 @@
 | 安全 | SAST | CodeQL | ⚠️ 初期不设为 required |
 | 全量 | 全量构建 / E2E / 严格迁移 | `nightly.yml` | 发布前阻断，不阻塞 PR |
 
-**Required status checks**（建议在分支保护中配置）：
+**Required status checks**（已在 `main` 分支保护中强制）：
 
 ```
 gates/quality
@@ -36,6 +36,18 @@ gates/coverage
 gates/build
 gates/security
 ```
+
+> 分支保护开启 `enforce_admins`：管理员也必须通过 PR 合入，直推 `main` 会被拒绝。
+> 合入方式限定 squash，合入后自动删除分支。
+
+### 1.1 pnpm 版本只定义一次
+
+`apps/ci/actions/setup/action.yml` 中的 `pnpm/action-setup@v4` **不再接收 `version` 入参**，
+pnpm 版本由根 `package.json` 的 `packageManager` 字段决定。同时传两处会报
+`Multiple versions of pnpm specified` 并让所有 job 卡在 setup 步骤。
+
+升级 pnpm 的步骤：改 `package.json#packageManager` → `pnpm install` 更新 lockfile →
+跑一遍本地门禁 → PR。
 
 > 未设置 required checks 时，门禁只是“建议”。真正的“不可绕过”来自
 > GitHub Branch protection / Rulesets。
