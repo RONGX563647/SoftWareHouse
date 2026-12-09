@@ -17,8 +17,12 @@ const KNOWN_PROVIDERS: Record<SsoProviderId, SsoProvider> = {
  * 首版未接入外部 IdP，开启后由后续 provider 实现消费该配置。
  */
 export function getSsoProviders(): SsoProvider[] {
-  const raw = process.env.SSO_PROVIDERS ?? "";
-  const ids = raw
+  return parseSsoProviders(process.env.SSO_PROVIDERS);
+}
+
+/** 纯函数版本，便于单测（不依赖 process.env）。 */
+export function parseSsoProviders(raw: string | undefined): SsoProvider[] {
+  const ids = (raw ?? "")
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter((item): item is SsoProviderId => item in KNOWN_PROVIDERS);
