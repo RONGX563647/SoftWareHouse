@@ -3,9 +3,7 @@
   "pnpm": "10",
   "affected": {
     "enabledOnPullRequest": true,
-    "fullBuildBranches": [
-      "main"
-    ]
+    "fullBuildBranches": ["main"]
   },
   "coverage": {
     "summaryPath": "coverage/coverage-summary.json",
@@ -30,7 +28,8 @@
     "maxParams": 5,
     "maxStatements": 30,
     "maxLinesPerFunction": 120,
-    "maxFileLines": 500
+    "maxFileLines": 500,
+    "enforcedBy": "eslint.config.mjs (root lint)"
   },
   "bundle": {
     "statsPath": "apps/web/.next/diagnostics/route-bundle-stats.json",
@@ -39,10 +38,7 @@
     "maxBuildTimeGrowthPercent": 20
   },
   "audit": {
-    "blockSeverities": [
-      "critical",
-      "high"
-    ]
+    "blockSeverities": ["critical", "high"]
   },
   "prisma": {
     "schema": "packages/db/prisma/schema.prisma",
@@ -58,10 +54,7 @@
     "rules": "apps/ci/security/rules.json",
     "patterns": "apps/ci/security/patterns.mjs",
     "auditLevel": "high",
-    "trivySeverities": [
-      "CRITICAL",
-      "HIGH"
-    ]
+    "trivySeverities": ["CRITICAL", "HIGH"]
   },
   "requiredChecks": [
     "gates/quality",
@@ -70,7 +63,6 @@
     "gates/coverage",
     "gates/build",
     "gates/security",
-    "gates/dependency-review",
-    "gates/docker"
+    "gates/dependency-review"
   ]
 }

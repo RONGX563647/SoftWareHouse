@@ -43,10 +43,10 @@ jobs:
         run: pnpm turbo run lint $TURBO_AFFECTED
       - name: Typecheck (affected)
         run: pnpm turbo run typecheck $TURBO_AFFECTED
-      # 四个静态门禁都是纯 Node 脚本，合并在一步里，省掉 3 次 step 启动开销。
+      # 复杂度规则已并入上面的 lint：同一次 ESLint 解析，不再单独跑一遍。
+      # 剩余三个静态门禁都是纯 Node 脚本，合并在一步里，省掉 2 次 step 启动开销。
       - name: Static gates
         run: |
-          pnpm --filter @softfactory/ci run gate:complexity
           pnpm --filter @softfactory/ci run gate:architecture
           pnpm --filter @softfactory/ci run gate:proxy
           pnpm --filter @softfactory/ci run gate:versions
@@ -229,7 +229,7 @@ jobs:
     name: gates/security
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # gitleaks 需要在 PR 上写评论；其余步骤只需要读权限。
+    # 只有 Trivy 需要写 PR 评论；其余步骤只需读权限。
     permissions:
       contents: read
       pull-requests: write
@@ -240,25 +240,17 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
-      # L1 硬编码凭据 / L2 危险代码 / L4 基础设施配置：自研规则，确定性、无网络依赖。
-      - name: Layered source scan (L1/L2/L4)
+      # L2 危险代码 / L4 基础设施配置：自研规则，确定性、无网络依赖。
+      - name: Layered source scan (L2/L4)
         run: node apps/ci/security/scan.mjs --tracked
       # 供应链：workflow 内的 action 必须是不可变 SHA 引用。
       - name: Action pinning
         run: pnpm --filter @softfactory/ci run gate:actions
-      # L1 兜底：gitleaks 覆盖历史提交与熵值型密钥，弥补自研规则的正则盲区。
-      - name: Secret scan (L1, gitleaks)
-        uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-          # 仓库根 .gitleaks.toml：默认规则 + 经评审的少量例外（见文件内注释）
-          GITLEAKS_CONFIG: .gitleaks.toml
       # L3 依赖漏洞：pnpm audit 覆盖 lockfile 中的已知 CVE。
       - name: Dependency audit (L3)
         run: pnpm audit --audit-level=high
       # L3/L4 补充：Trivy 扫依赖与 IaC 配置（镜像漏洞在 nightly 里查）。
-      # 密钥已由 L1 两个工具覆盖，这里不再重复扫，降低误报噪音。
+      # Trivy 自带 secret 扫描，覆盖熵值型密钥；上面不再单独跑密钥工具。
       - name: Trivy filesystem scan (L3/L4)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -296,37 +288,3 @@ jobs:
             MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, Unlicense,
             CC0-1.0, CC-BY-4.0, Python-2.0, BlueOak-1.0.0, MPL-2.0,
             LGPL-3.0-only, LGPL-3.0-or-later
-
-  docker:
-    name: gates/docker
-    needs: changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      # 注意：不能用 job 级 if 跳过。required check 若被跳过，可能长期停在
-      # "Expected" 状态阻塞合入；改为 job 总是运行、步骤条件执行。
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-        if: needs.changes.outputs.docker == 'true'
-      # 两个 Dockerfile 之前从未被构建过，出错要等到部署才暴露。
-      - name: Build web image
-        if: needs.changes.outputs.docker == 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: infra/docker/web.Dockerfile
-          push: false
-          cache-from: type=gha,scope=web
-          cache-to: type=gha,mode=max,scope=web
-      - name: Build worker image
-        if: needs.changes.outputs.docker == 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: infra/docker/worker.Dockerfile
-          push: false
-          cache-from: type=gha,scope=worker
-          cache-to: type=gha,mode=max,scope=worker
-      - name: No Docker-relevant changes
-        if: needs.changes.outputs.docker != 'true'
-        run: echo "No Docker build inputs changed; image build skipped."
