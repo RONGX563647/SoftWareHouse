@@ -260,7 +260,7 @@ jobs:
       # L3/L4 补充：Trivy 扫依赖与 IaC 配置（镜像漏洞在 nightly 里查）。
       # 密钥已由 L1 两个工具覆盖，这里不再重复扫，降低误报噪音。
       - name: Trivy filesystem scan (L3/L4)
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
