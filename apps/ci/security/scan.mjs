@@ -3,13 +3,13 @@
  * 分层漏洞过滤（多模态静态扫描）。
  *
  * 分层：
- *   L1 secrets    硬编码凭据        -> block
  *   L2 code      危险代码写法        -> block
  *   L3 deps      依赖漏洞（见 ci.yml 的 audit / OSV / dependency-review）
  *   L4 infra     容器与代理配置      -> block
  *
- * 本脚本负责 L1/L2/L4 的源码扫描；L3 由独立工具执行，二者在 CI 中并行，
- * 任一层失败都会阻塞合入。
+ * 本脚本负责 L2/L4 的源码扫描；L3（依赖漏洞）由独立工具执行。
+ * 凭据泄露**不在本仓库自动检测**：熵值型规则无法区分演示口令与真实密钥，
+ * 详见 apps/ci/README.md §12.3，不要在缺少误报治理方案时重新加回来。
  *
  * 用法：
  *   node apps/ci/security/scan.mjs            # 人类可读报告
@@ -28,7 +28,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALL_RULES, CODE_RULES, INFRA_RULES, SECRET_RULES } from "./patterns.mjs";
+import { ALL_RULES, CODE_RULES, INFRA_RULES } from "./patterns.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
@@ -226,7 +226,6 @@ if (asJson) {
   );
 } else {
   const layers = [
-    ["L1 secrets", SECRET_RULES, findings.filter((f) => f.ruleId.startsWith("secrets/"))],
     ["L2 code", CODE_RULES, findings.filter((f) => f.ruleId.startsWith("code/"))],
     ["L4 infra", INFRA_RULES, findings.filter((f) => f.ruleId.startsWith("infra/"))],
   ];

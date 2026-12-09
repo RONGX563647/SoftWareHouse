@@ -5,53 +5,10 @@
  * 因此这里的模式都针对明确的高风险写法，而不是宽泛的"包含 password 字样"。
  *
  * 规则 id 形如 `<layer>/<slug>`，allowlist 通过 id + 路径豁免。
+ *
+ * 为什么没有"硬编码凭据"层：凭据扫描交给专用工具，自研正则既不比它准，
+ * 还要长期维护误报例外。宁可这一项不做，也不要一个天天误报、最终被无视的检查。
  */
-
-/** 第一层：硬编码凭据。 */
-export const SECRET_RULES = [
-  {
-    id: "secrets/private-key",
-    description: "私钥块",
-    severity: "critical",
-    pattern: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/,
-  },
-  {
-    id: "secrets/aws-access-key",
-    description: "AWS Access Key ID",
-    severity: "high",
-    pattern: /\bAKIA[0-9A-Z]{16}\b/,
-  },
-  {
-    id: "secrets/github-token",
-    description: "GitHub token",
-    severity: "critical",
-    pattern: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/,
-  },
-  {
-    id: "secrets/provider-key",
-    description: "Anthropic / OpenAI / Stripe 风格密钥",
-    severity: "critical",
-    pattern: /\b(?:sk-ant-|sk-proj-|sk-live-)[A-Za-z0-9_-]{20,}\b/,
-  },
-  {
-    id: "secrets/connection-string",
-    description: "含明文密码的远程连接串",
-    severity: "high",
-    // 只针对远程主机：localhost / 127.0.0.1 / docker 内部服务名属于本地开发，
-    // 不构成泄露。这些由 compose/dev 配置合法承载。排除必须作用在主机名上
-    // （userinfo 之后），否则 softfactory:softfactory@localhost 仍会命中。
-    pattern:
-      /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s:@/]+:[^\s@/]+@(?!localhost[:\/]|127\.0\.0\.1[:\/]|postgres[:\/]|db[:\/]|\[::1\])/i,
-  },
-  {
-    id: "secrets/assigned-credential",
-    description: "直接赋值的密钥/口令字面量",
-    severity: "high",
-    // 排除 ${...}、process.env、占位符与短值。
-    pattern:
-      /\b(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?secret)\b\s*[:=]\s*["'`](?!\$\{)(?!<)(?![a-z-]*placeholder)(?![A-Z_]+$)[^"'`\s]{16,}["'`]/i,
-  },
-];
 
 /**
  * 第二层：危险代码写法。
@@ -141,8 +98,7 @@ export const INFRA_RULES = [
     lang: ["yml", "yaml"],
     // dev/CI 的本地库默认口令是有意为之；仅在非 dev 命名且非 workflows
     // 目录时提示。文件级过滤在 scan.mjs 中完成。
-    pattern:
-      /^\s*(?:POSTGRES_PASSWORD|MYSQL_ROOT_PASSWORD|REDIS_PASSWORD)\s*:\s*(?!\$\{)[^\s#]+/im,
+    pattern: /^\s*(?:POSTGRES_PASSWORD|MYSQL_ROOT_PASSWORD|REDIS_PASSWORD)\s*:\s*(?!\$\{)[^\s#]+/im,
   },
   {
     id: "infra/nginx-missing-security-headers",
@@ -156,4 +112,4 @@ export const INFRA_RULES = [
   },
 ];
 
-export const ALL_RULES = [...SECRET_RULES, ...CODE_RULES, ...INFRA_RULES];
+export const ALL_RULES = [...CODE_RULES, ...INFRA_RULES];

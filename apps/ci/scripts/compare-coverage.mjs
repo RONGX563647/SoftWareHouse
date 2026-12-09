@@ -110,8 +110,10 @@ function comparableTotals(baseline, current) {
       const base = baseValue?.[m];
       const cur = curValue?.[m];
       if (!base || !cur) continue;
-      // 分母取较大值：文件被拆分时不至于把总量缩水算成覆盖率提升。
-      totals[m].total += Math.max(Number(base.total) || 0, Number(cur.total) || 0);
+      // 分母取当前值：衡量的是「今天这份代码里，这些文件是否比 baseline 更差」。
+      // 不能用 Math.max(base, cur)：删除已覆盖的死代码时 cur.total 与 cur.covered
+      // 同步变小，而旧分母仍是 base.total，百分比就被压低，纯属假回归。
+      totals[m].total += Number(cur.total) || 0;
       totals[m].covered += Number(cur.covered) || 0;
     }
   }

@@ -31,6 +31,7 @@ jobs:
       - uses: ./apps/ci/actions/setup
         with:
           node-version: ${{ env.NODE_VERSION }}
+      # lint 内含复杂度/嵌套/参数/长度等可维护性规则。
       - name: Full lint / typecheck / build
         run: pnpm turbo run lint typecheck build
       # 全量单元测试 + 各包覆盖率，gate:coverage 负责合并并与 baseline 比较。
@@ -38,9 +39,9 @@ jobs:
         run: pnpm turbo run test -- --coverage
       - name: Coverage gate
         run: pnpm --filter @softfactory/ci run gate:coverage
+      # 复杂度已并入 lint（nightly/full 的 `turbo run lint`），这里只跑剩余静态门禁。
       - name: All static gates
         run: |
-          pnpm --filter @softfactory/ci run gate:complexity
           pnpm --filter @softfactory/ci run gate:architecture
           pnpm --filter @softfactory/ci run gate:proxy
           pnpm --filter @softfactory/ci run gate:versions
