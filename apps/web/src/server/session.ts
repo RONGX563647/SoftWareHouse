@@ -44,23 +44,24 @@ function toOrgRole(value: unknown): OrgRole {
 }
 
 /** 禁用、软删除或 tokenVersion 被提升的账号一律视为会话无效。 */
-function toSessionUser(row: SessionUserRow, sessionOrgRole: unknown): SessionUser | null {
-  if (row.deletedAt || row.status !== "active") return null;
-
+function toSessionUser(row: SessionUserRow, sessionOrgRole: unknown): SessionUser {
   const membership = row.memberships[0];
+  // tenantId 以 User 上的字段为准；只有在它缺失时才回退到已精确过滤的 membership。
+  // 两者都为空说明账号未绑定组织，orgRole 回退到 JWT 快照，避免凭空给权限。
+  const tenantId = row.tenantId ?? membership?.orgId ?? null;
   return {
     id: row.id,
     name: row.name,
     email: row.email,
     image: row.image,
-    tenantId: row.tenantId ?? membership?.orgId ?? null,
+    tenantId,
     orgRole: membership ? toOrgRole(membership.role.toLowerCase()) : toOrgRole(sessionOrgRole),
     department: row.department,
     tokenVersion: row.tokenVersion,
   };
 }
 
-async function loadUser(id: string): Promise<SessionUserRow | null> {
+async function loadUser(id: string, tenantId: string | null): Promise<SessionUserRow | null> {
   return db.user.findUnique({
     where: { id },
     select: {
@@ -73,9 +74,27 @@ async function loadUser(id: string): Promise<SessionUserRow | null> {
       status: true,
       deletedAt: true,
       tokenVersion: true,
-      memberships: { select: { orgId: true, role: true }, take: 1 },
+      // 必须按当前租户精确过滤，不能用 take:1 碰运气：
+      // `OrgMember` 的主键是 (orgId, userId)，多组织用户会返回多行，
+      // 不加 where 时 Postgres 返回物理顺序的第一行，可能导致用户拿到
+      // 其他组织的角色（越权）或丢失本组织的角色（降权）。
+      memberships: {
+        where: tenantId ? { orgId: tenantId } : undefined,
+        select: { orgId: true, role: true },
+        take: 1,
+      },
     },
   });
+}
+
+/**
+ * 会话是否已失效：用户被禁用/删除，或 `tokenVersion` 被提升（强制下线）。
+ * 抽成纯函数，让 `getSessionUser` 保持低复杂度且可直接测试。
+ */
+function isSessionStale(row: SessionUserRow, sessionTokenVersion: unknown): boolean {
+  if (row.deletedAt) return true;
+  if (row.status !== "active") return true;
+  return row.tokenVersion !== (sessionTokenVersion ?? 0);
 }
 
 /**
@@ -84,15 +103,13 @@ async function loadUser(id: string): Promise<SessionUserRow | null> {
  * - 用户被禁用/删除，或 tokenVersion 被提升 → 视为会话失效
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await auth();
-  const id = session?.user?.id;
-  if (!id) return null;
+  const user = (await auth())?.user;
+  if (!user?.id) return null;
 
-  const row = await loadUser(id);
-  if (!row) return null;
-  if (row.tokenVersion !== (session?.user?.tokenVersion ?? 0)) return null;
+  const row = await loadUser(user.id, user.tenantId ?? null);
+  if (!row || isSessionStale(row, user.tokenVersion)) return null;
 
-  return toSessionUser(row, session?.user?.orgRole);
+  return toSessionUser(row, user.orgRole);
 });
 
 async function resolveReturnTo(explicit?: string): Promise<string | null> {

@@ -15,7 +15,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "build": "prisma generate",
-    "test": "echo \"no db tests yet\""
+    "test": "vitest run"
   },
   "dependencies": {
     "@prisma/client": "6.19.3"
@@ -24,7 +24,9 @@
     "@types/node": "26.6.11",
     "prisma": "6.19.3",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

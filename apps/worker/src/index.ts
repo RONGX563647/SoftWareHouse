@@ -1,6 +1,10 @@
 import { PgBoss } from "pg-boss";
 import pino from "pino";
-import { QUEUE_NAMES } from "./queues";
+import {
+  PRUNE_LOGIN_ATTEMPTS_CRON,
+  runPruneLoginAttempts,
+} from "./jobs/prune-login-attempts";
+import { QUEUE_NAMES, type QueueName } from "./queues";
 
 const logger = pino({
   name: "softfactory-worker",
@@ -16,6 +20,16 @@ if (!connectionString) {
 const boss = new PgBoss({ connectionString });
 boss.on("error", (error) => logger.error({ error }, "pg-boss error"));
 
+/** 已有真实实现的队列；其余队列暂无消费者，仅占位接收。 */
+const HANDLERS: Partial<Record<QueueName, () => Promise<unknown>>> = {
+  "maintenance.login.prune": runPruneLoginAttempts,
+};
+
+/** 需要每日调度的队列。 */
+const SCHEDULES: Array<{ queue: QueueName; cron: string }> = [
+  { queue: "maintenance.login.prune", cron: PRUNE_LOGIN_ATTEMPTS_CRON },
+];
+
 async function main(): Promise<void> {
   await boss.start();
 
@@ -26,9 +40,31 @@ async function main(): Promise<void> {
   for (const queue of QUEUE_NAMES) {
     await boss.work(queue, async (jobs) => {
       for (const job of jobs) {
-        logger.info({ queue, jobId: job.id, name: job.name }, "job received");
+        const handler = HANDLERS[queue];
+        if (!handler) {
+          logger.info({ queue, jobId: job.id, name: job.name }, "job received");
+          continue;
+        }
+
+        const startedAt = Date.now();
+        try {
+          const result = await handler();
+          logger.info(
+            { queue, jobId: job.id, elapsedMs: Date.now() - startedAt, result },
+            "job completed",
+          );
+        } catch (error) {
+          logger.error({ queue, jobId: job.id, error }, "job failed");
+          // 抛出以让 pg-boss 记录失败并按重试策略重试
+          throw error;
+        }
       }
     });
+  }
+
+  for (const { queue, cron } of SCHEDULES) {
+    await boss.schedule(queue, cron);
+    logger.info({ queue, cron }, "schedule registered");
   }
 
   logger.info({ queues: QUEUE_NAMES }, "worker started");

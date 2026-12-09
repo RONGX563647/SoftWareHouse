@@ -24,6 +24,33 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return timingSafeEqual(expected, derived);
 }
 
+/**
+ * 固定盐，用于“账号不存在”时跑一次等价的 scrypt，抹平耗时差异。
+ *
+ * 不保密：它的唯一用途是消耗与真实校验相同的 CPU/内存，
+ * 值与任何用户的存储盐都不相关。
+ */
+const DUMMY_SALT = "00000000000000000000000000000000";
+
+/**
+ * 恒时校验：即使账号不存在 / 未设置密码 / 哈希损坏，也会执行一次完整的 scrypt。
+ *
+ * 为什么需要：`verifyPassword` 在 `stored` 为空时立即返回 false，
+ * 使“账号不存在”比“密码错误”快一整个 scrypt（实测约 30ms）。
+ * 这个稳定的时序差可以在统计上区分账号是否存在，抵消了统一错误码的作用。
+ */
+export async function verifyPasswordConstantTime(
+  password: string,
+  stored: string | null | undefined,
+): Promise<boolean> {
+  const usable = typeof stored === "string" && stored.includes(":");
+  const target = usable ? stored : `${DUMMY_SALT}:${"0".repeat(KEY_LENGTH * 2)}`;
+
+  const matched = await verifyPassword(password, target);
+  // 真实哈希不存在时永远不通过，但仍已付出相同的计算开销
+  return usable ? matched : false;
+}
+
 /** 账号密码策略（技术文档 06 §3.4：8~128 位，至少包含字母与数字）。 */
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;

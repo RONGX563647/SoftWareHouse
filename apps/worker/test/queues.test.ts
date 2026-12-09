@@ -23,6 +23,7 @@ describe("QUEUE_NAMES", () => {
       "metrics.rollup",
       "webhook.process",
       "index.sync",
+      "maintenance.login.prune",
     ]);
   });
 
@@ -30,5 +31,10 @@ describe("QUEUE_NAMES", () => {
     // Compile-time check: every literal is assignable to QueueName.
     const sample: QueueName = "ai.generate";
     expect(QUEUE_NAMES).toContain(sample);
+  });
+
+  it("includes the login-attempt maintenance queue", () => {
+    // 该队列是 login_attempt 表唯一的清理入口；删掉会让表无限增长
+    expect(QUEUE_NAMES).toContain("maintenance.login.prune");
   });
 });

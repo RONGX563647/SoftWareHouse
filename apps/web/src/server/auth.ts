@@ -7,7 +7,7 @@ import { AUDIT_ACTIONS, recordAudit } from "./audit";
 import { authConfig } from "./auth.config";
 import { resolveClientIp, trustedProxyHops } from "./client-ip";
 import { clearLoginFailures, isLoginLocked, recordLoginAttempt } from "./login-throttle";
-import { verifyPassword } from "./password";
+import { verifyPasswordConstantTime } from "./password";
 
 export { SESSION_MAX_AGE_SECONDS } from "./auth.config";
 
@@ -177,8 +177,8 @@ async function passwordMatches(
   user: { passwordHash: string | null } | null,
   password: string,
 ): Promise<boolean> {
-  if (!user?.passwordHash) return false;
-  return verifyPassword(password, user.passwordHash);
+  // 账号不存在时也要跑一次 scrypt，否则耗时差异会泄露账号是否存在
+  return verifyPasswordConstantTime(password, user?.passwordHash);
 }
 
 async function assertNotThrottled(username: string, context: RequestContext): Promise<void> {

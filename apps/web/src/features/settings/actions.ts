@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@softfactory/db";
-import { canOrg, type OrgRole } from "@softfactory/core";
+import { canOrg, type OrgAction, type OrgRole } from "@softfactory/core";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { AUDIT_ACTIONS, recordAudit } from "@/server/audit";
@@ -31,14 +31,28 @@ async function requestMeta() {
   };
 }
 
-async function requireManager(): Promise<
+const ORG_ACTION_MESSAGES: Record<OrgAction, string> = {
+  "org:view_member": "没有查看成员的权限",
+  "org:manage_member": "没有成员管理权限",
+  "org:manage_role": "没有角色配置权限",
+  "org:view_audit": "没有审计查看权限",
+  "org:manage_settings": "没有组织设置权限",
+};
+
+/**
+ * 组织级写操作的统一守卫。
+ *
+ * 按具体动作校验，不统一用 `org:manage_member`：否则 `org:manage_role`
+ * 会成为矩阵里的装饰项——UI 显示有这项权限，但实际上没有任何检查用它。
+ */
+async function requireManager(action: OrgAction = "org:manage_member"): Promise<
   { ok: true; userId: string; tenantId: string } | { ok: false; result: ActionResult }
 > {
   const user = await getSessionUser();
   if (!user) return { ok: false, result: { ok: false, message: "登录已过期，请重新登录" } };
   if (!user.tenantId) return { ok: false, result: { ok: false, message: "当前账号未绑定组织" } };
-  if (!canOrg(user.orgRole, "org:manage_member")) {
-    return { ok: false, result: { ok: false, message: "没有成员管理权限" } };
+  if (!canOrg(user.orgRole, action)) {
+    return { ok: false, result: { ok: false, message: ORG_ACTION_MESSAGES[action] } };
   }
   return { ok: true, userId: user.id, tenantId: user.tenantId };
 }
@@ -91,7 +105,8 @@ export async function inviteMemberAction(formData: FormData): Promise<ActionResu
 }
 
 export async function updateMemberRoleAction(formData: FormData): Promise<ActionResult> {
-  const guard = await requireManager();
+  // 改角色属于权限配置，而不是普通成员管理
+  const guard = await requireManager("org:manage_role");
   if (!guard.ok) return guard.result;
 
   const userId = String(formData.get("userId") ?? "");
@@ -172,7 +187,8 @@ export async function removeMemberAction(formData: FormData): Promise<ActionResu
 }
 
 export async function resetMemberPasswordAction(formData: FormData): Promise<ActionResult> {
-  const guard = await requireManager();
+  // 重置密码等同于接管账号（会造成登录身份变更），归入角色配置权限
+  const guard = await requireManager("org:manage_role");
   if (!guard.ok) return guard.result;
 
   const userId = String(formData.get("userId") ?? "");
