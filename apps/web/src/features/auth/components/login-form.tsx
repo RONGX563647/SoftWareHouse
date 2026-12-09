@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLoginForm } from "@/features/auth/components/use-login-form";
@@ -74,18 +73,20 @@ function RememberRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 text-xs">
-      <Label
+      <label
         className="flex cursor-pointer items-center gap-2 font-normal text-foreground"
         htmlFor="login-remember"
       >
-        <Checkbox
+        <input
           checked={remember}
+          className="size-3.5 accent-primary"
           disabled={disabled}
           id="login-remember"
-          onCheckedChange={(checked) => onRememberChange(checked === true)}
+          onChange={(event) => onRememberChange(event.target.checked)}
+          type="checkbox"
         />
         记住我
-      </Label>
+      </label>
       <button
         className="text-primary hover:underline disabled:opacity-60"
         disabled={disabled}
