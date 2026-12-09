@@ -44,9 +44,10 @@ jobs:
       - name: Typecheck (affected)
         run: pnpm turbo run typecheck $TURBO_AFFECTED
       # 复杂度规则已并入上面的 lint：同一次 ESLint 解析，不再单独跑一遍。
-      # 剩余三个静态门禁都是纯 Node 脚本，合并在一步里，省掉 2 次 step 启动开销。
+      # 剩余静态门禁都是纯 Node 脚本，合并在一步里，省掉多次 step 启动开销。
       - name: Static gates
         run: |
+          pnpm --filter @softfactory/ci run gate:tests
           pnpm --filter @softfactory/ci run gate:architecture
           pnpm --filter @softfactory/ci run gate:proxy
           pnpm --filter @softfactory/ci run gate:versions

@@ -6,7 +6,7 @@ import {
   getProjectPermissionMatrix,
   ORG_ROLE_PERMISSIONS,
   type Actor,
-} from "./index";
+} from "../../src/permissions/index";
 
 const owner: Actor = { id: "u1", orgRole: "owner", projectRoles: {} };
 const orgAdmin: Actor = { id: "u1b", orgRole: "admin", projectRoles: {} };

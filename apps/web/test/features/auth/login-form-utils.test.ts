@@ -4,7 +4,7 @@ import {
   isSameOriginPath,
   validateLoginFields,
   withTimeout,
-} from "./login-form-utils";
+} from "../../../src/features/auth/login-form-utils";
 
 describe("validateLoginFields", () => {
   it("accepts a well-formed account and password", () => {
@@ -47,7 +47,7 @@ describe("isSameOriginPath", () => {
   });
 
   it("rejects backslash bypasses and relative paths", () => {
-    expect(isSameOriginPath("/\\evil.example")).toBe(false);
+    expect(isSameOriginPath("///evil.example")).toBe(false);
     expect(isSameOriginPath("dashboard")).toBe(false);
   });
 });

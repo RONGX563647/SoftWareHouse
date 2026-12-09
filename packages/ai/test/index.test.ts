@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AI_TASK_TYPES, readAiGatewayConfig } from "./index";
+import { AI_TASK_TYPES, readAiGatewayConfig } from "../src/index";
 
 const complete = {
   LITELLM_BASE_URL: "https://llm.internal/v1",

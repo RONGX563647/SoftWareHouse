@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_REDIRECT, sanitizeReturnTo } from "./redirect";
+import { DEFAULT_REDIRECT, sanitizeReturnTo } from "../../src/server/redirect";
 
 describe("sanitizeReturnTo", () => {
   it("keeps same-origin relative paths", () => {

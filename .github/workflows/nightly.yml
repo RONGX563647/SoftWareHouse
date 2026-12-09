@@ -42,6 +42,7 @@ jobs:
       # 复杂度已并入 lint（nightly/full 的 `turbo run lint`），这里只跑剩余静态门禁。
       - name: All static gates
         run: |
+          pnpm --filter @softfactory/ci run gate:tests
           pnpm --filter @softfactory/ci run gate:architecture
           pnpm --filter @softfactory/ci run gate:proxy
           pnpm --filter @softfactory/ci run gate:versions

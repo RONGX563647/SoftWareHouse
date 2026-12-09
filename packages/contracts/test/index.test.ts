@@ -4,7 +4,7 @@ import {
   prioritySchema,
   transitionRequirementSchema,
   type PriorityContract,
-} from "./index";
+} from "../src/index";
 
 describe("requirementStatusSchema", () => {
   it("accepts every canonical status", () => {

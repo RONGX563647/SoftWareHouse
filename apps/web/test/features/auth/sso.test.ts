@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSsoProviders, parseSsoProviders } from "./sso";
+import { getSsoProviders, parseSsoProviders } from "../../../src/features/auth/sso";
 
 describe("parseSsoProviders", () => {
   it("returns an empty list when the env var is absent or blank", () => {

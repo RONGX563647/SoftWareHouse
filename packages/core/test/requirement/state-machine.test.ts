@@ -5,7 +5,7 @@ import {
   assertTransition,
   canTransition,
   type RequirementStatus,
-} from "./state-machine";
+} from "../../src/requirement/state-machine";
 
 describe("requirement state machine", () => {
   it("allows the documented forward flow", () => {

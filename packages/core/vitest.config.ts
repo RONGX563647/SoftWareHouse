@@ -11,11 +11,16 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    // 测试统一放在包根的 `test/` 目录，与 `src/` 分离（见 AGENT.md 第 10 条）。
+    // 目录结构镜像 src：src/permissions/x.ts -> test/permissions/x.test.ts。
+    include: ["test/**/*.test.ts"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary"],
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts"],
+      // 测试已移出 src，这里保留 exclude 是为了防止有人把测试写回 src 后
+      // 被当成“未覆盖的源码”拉低分母。
+      exclude: ["src/**/*.test.ts", "src/**/*.spec.ts"],
     },
   },
 });
