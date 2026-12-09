@@ -63,7 +63,25 @@ pnpm --filter @softfactory/web dev
 pnpm --filter @softfactory/worker dev
 ```
 
-演示账号：`demo@example.com / demo123`。
+演示账号（`pnpm db:seed` 生成，组织：AI 软件工厂）：
+
+| 账号                       | 密码            | 组织角色                       | 项目角色   |
+| -------------------------- | --------------- | ------------------------------ | ---------- |
+| `owner@softfactory.dev`    | `Owner12345`    | 所有者                         | 项目负责人 |
+| `admin@softfactory.dev`    | `Admin12345`    | 管理员                         | 项目经理   |
+| `dev@softfactory.dev`      | `Dev1234567`    | 成员                           | 开发者     |
+| `qa@softfactory.dev`       | `Qa1234567`     | 成员                           | 测试       |
+| `viewer@softfactory.dev`   | `Viewer12345`   | 成员                           | 只读       |
+| `disabled@softfactory.dev` | `Disabled12345` | 成员（已禁用，用于验证禁用态） | —          |
+
+登录与权限说明：
+
+- 登录页 `/login`：账号密码 + 记住我（只存账号，30 天）+ 忘记密码指引；SSO 按钮由 `SSO_PROVIDERS` 控制，默认不渲染。
+- 路由保护在 `apps/web/src/proxy.ts`：未登录跳 `/login?returnTo=...`，`returnTo` 只接受同源相对路径。
+- 权限判定唯一入口是 `packages/core/src/permissions`（组织角色 × 项目角色 × 动作，表驱动）。
+- `/settings` 仅所有者/管理员可见，含成员管理、角色权限矩阵、审计日志三个页签；权限不足返回 404。
+- 登录成功/失败/限流/退出、成员与权限变更均写入 `audit_log`，不记录密码。
+- 登录失败限流：单账号 5 次 / 15 分钟，单 IP 20 次 / 15 分钟。
 
 ## 常用命令
 
@@ -80,7 +98,8 @@ pnpm db:seed          # 种子数据
 ## 当前状态
 
 - 框架、工程配置、数据库 schema、页面骨架、Worker 骨架、本地 Compose 已就绪。
-- 内置账号密码登录已接入；`proxy.ts` 保护业务路由。
+- 登录页与账号权限体系已实现：scrypt 校验、登录限流、审计日志、tokenVersion 强制下线、`proxy.ts` 路由保护、成员管理、角色权限矩阵。
+- shadcn/ui 已初始化到 `apps/web/src/components/ui`（radix-ui 1.8.4）。
 - 本地文件存储在 `packages/core`，默认目录 `.data/uploads`。
 - 后台任务使用 pg-boss，不再依赖 Redis。
 - 业务模块按 [技术文档/阶段方案](./文档/技术文档/阶段方案/README.md) 逐步实现。

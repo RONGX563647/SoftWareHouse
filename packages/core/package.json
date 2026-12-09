@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./permissions": "./src/permissions/index.ts",
-    "./requirement": "./src/requirement/state-machine.ts"
+    "./requirement": "./src/requirement/state-machine.ts",
+    "./storage": "./src/storage/local-storage.ts"
   },
   "scripts": {
     "lint": "eslint src",

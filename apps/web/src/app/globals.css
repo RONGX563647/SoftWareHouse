@@ -72,3 +72,23 @@ body {
     "Microsoft YaHei",
     sans-serif;
 }
+
+/* ===== 登录页：径向渐变背景（原型图 login.html） ===== */
+.login-page {
+  background:
+    radial-gradient(900px 500px at 12% 8%, #e3ecff 0%, transparent 55%),
+    radial-gradient(700px 420px at 92% 92%, #e9f0ff 0%, transparent 60%),
+    var(--background);
+}
+
+/* 品牌区右下装饰圆 */
+.login-brand::after {
+  content: "";
+  position: absolute;
+  right: -90px;
+  bottom: -110px;
+  width: 320px;
+  height: 320px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.09);
+}
