@@ -7,6 +7,7 @@ export const QUEUE_NAMES = [
   "metrics.rollup",
   "webhook.process",
   "index.sync",
+  "maintenance.login.prune",
 ] as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[number];

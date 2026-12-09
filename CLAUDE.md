@@ -193,9 +193,25 @@ pnpm dev                  # 全仓 dev（turbo）
 pnpm --filter @softfactory/web dev
 pnpm --filter @softfactory/worker dev
 pnpm db:generate / db:migrate / db:seed
+pnpm db:prune             # 清理 7 天前的 login_attempt（生产由 worker 每日 03:00 自动跑）
 pnpm env:sync             # 同步根 .env 到 apps/web/.env.local 与 apps/worker/.env
                           # 注意：不覆盖 packages/db/.env，Prisma CLI 需要它
 docker compose -f infra/docker-compose.dev.yml up -d postgres
 ```
 
-演示账号：`demo@example.com / demo123`。
+### 5.1 演示账号（`pnpm db:seed` 生成）
+
+全部归属组织 `softfactory`，覆盖 3 种组织角色与 5 种项目角色，用于验证权限矩阵：
+
+| 邮箱 | 密码 | 组织角色 | 项目角色 |
+| --- | --- | --- | --- |
+| `owner@softfactory.dev` | `Owner12345` | owner | owner |
+| `admin@softfactory.dev` | `Admin12345` | admin | pm |
+| `dev@softfactory.dev` | `Dev1234567` | member | dev |
+| `qa@softfactory.dev` | `Qa1234567` | member | qa |
+| `viewer@softfactory.dev` | `Viewer12345` | member | viewer |
+| `disabled@softfactory.dev` | `Disabled12345` | member | — |
+
+`disabled@softfactory.dev` 的 `status` 为 `disabled`，用于验证禁用账号无法登录。
+
+> 旧的 `demo@example.com / demo123` 是早期 seed 残留，已不在 `seed.ts` 中，重建数据库后会消失。

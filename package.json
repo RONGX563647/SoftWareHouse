@@ -18,7 +18,8 @@
     "db:migrate": "pnpm --filter @softfactory/db migrate",
     "db:seed": "pnpm --filter @softfactory/db seed",
     "postinstall": "pnpm --filter @softfactory/db generate",
-    "test:coverage": "turbo run test -- --coverage"
+    "test:coverage": "turbo run test -- --coverage",
+    "db:prune": "pnpm --filter @softfactory/db exec tsx ../../scripts/prune-login-attempts.mts"
   },
   "devDependencies": {
     "eslint": "9.39.5",

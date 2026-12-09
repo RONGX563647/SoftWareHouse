@@ -5,7 +5,21 @@ import {
   hashPassword,
   validatePasswordStrength,
   verifyPassword,
+  verifyPasswordConstantTime,
 } from "../../src/server/password";
+
+/**
+ * scrypt 单次约 30ms，因此超过这个阈值说明确实跑了一次哈希计算。
+ * 取 5ms 以容忍慢机器抖动，同时仍远高于“直接 return false”的耗时。
+ */
+const SCRYPT_RAN_MS = 5;
+
+async function elapsedMs(fn: () => Promise<unknown>): Promise<number> {
+  const startedAt = process.hrtime.bigint();
+  await fn();
+  return Number(process.hrtime.bigint() - startedAt) / 1e6;
+}
+
 
 describe("hashPassword / verifyPassword", () => {
   it("round-trips a correct password", async () => {
@@ -63,5 +77,49 @@ describe("validatePasswordStrength", () => {
 
   it("accepts mixed case and symbols as long as letters and digits exist", () => {
     expect(validatePasswordStrength("aB3!@#$%^")).toBeNull();
+  });
+});
+
+describe("verifyPasswordConstantTime", () => {
+  it("behaves like verifyPassword when a hash exists", async () => {
+    const stored = await hashPassword("Owner12345");
+    await expect(verifyPasswordConstantTime("Owner12345", stored)).resolves.toBe(true);
+    await expect(verifyPasswordConstantTime("Owner12346", stored)).resolves.toBe(false);
+  });
+
+  it("never accepts a missing hash", async () => {
+    await expect(verifyPasswordConstantTime("Owner12345", null)).resolves.toBe(false);
+    await expect(verifyPasswordConstantTime("Owner12345", undefined)).resolves.toBe(false);
+    await expect(verifyPasswordConstantTime("Owner12345", "")).resolves.toBe(false);
+  });
+
+  it("never accepts a malformed hash", async () => {
+    await expect(verifyPasswordConstantTime("Owner12345", "not-a-hash")).resolves.toBe(false);
+    await expect(verifyPasswordConstantTime("Owner12345", "salt:")).resolves.toBe(false);
+  });
+
+  /**
+   * 回归用例：`verifyPassword` 在哈希缺失时立即返回 false，使“账号不存在”
+   * 比“密码错误”快一整个 scrypt（实测 ~30ms），构成账号枚举的时序 oracle。
+   */
+  it("still spends scrypt time when the account does not exist", async () => {
+    const ms = await elapsedMs(() => verifyPasswordConstantTime("WrongPass123", null));
+    expect(ms).toBeGreaterThan(SCRYPT_RAN_MS);
+  });
+
+  it("spends comparable time with and without a stored hash", async () => {
+    const stored = await hashPassword("Owner12345");
+    const withHash: number[] = [];
+    const withoutHash: number[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      withHash.push(await elapsedMs(() => verifyPasswordConstantTime("WrongPass123", stored)));
+      withoutHash.push(await elapsedMs(() => verifyPasswordConstantTime("WrongPass123", null)));
+    }
+    const median = (values: number[]): number => values.sort((a, b) => a - b)[1] ?? 0;
+    const ratio = median(withHash) / Math.max(median(withoutHash), 1);
+
+    // 两条路径都应各跑一次 scrypt，耗时应处于同一量级
+    expect(ratio).toBeGreaterThan(0.4);
+    expect(ratio).toBeLessThan(2.5);
   });
 });

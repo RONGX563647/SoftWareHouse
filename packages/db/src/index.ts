@@ -1,17 +1,8 @@
-import { PrismaClient } from "@prisma/client";
-
-const globalForPrisma = globalThis as unknown as {
-  prisma?: PrismaClient;
-};
-
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-  });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
-}
-
+export { db } from "./client";
 export * from "@prisma/client";
+export {
+  LOGIN_ATTEMPT_PRUNE_BATCH,
+  LOGIN_ATTEMPT_RETENTION_DAYS,
+  pruneLoginAttempts,
+} from "./login-attempt";
+export type { LoginAttemptPruner, PruneLoginAttemptsOptions } from "./login-attempt";

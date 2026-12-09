@@ -1,5 +1,7 @@
 import { db } from "@softfactory/db";
 
+export { pruneLoginAttempts } from "@softfactory/db";
+
 /**
  * 登录限流阈值（技术文档 06 §3.4 / §7）。
  * 单账号 5 次；同一 IP 放宽到 20 次，避免办公网 NAT 下互相影响。
@@ -54,12 +56,6 @@ export async function isLoginLocked(
     : 0;
 
   return { locked, retryAfterSeconds };
-}
-
-/** 清理窗口期外的历史记录，避免表无限增长。 */
-export async function pruneLoginAttempts(): Promise<void> {
-  const before = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  await db.loginAttempt.deleteMany({ where: { createdAt: { lt: before } } });
 }
 
 /** 登录成功后清零该账号的失败计数（IP 计数保留，避免被用来重置其他账号的打点）。 */
