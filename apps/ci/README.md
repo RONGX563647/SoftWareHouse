@@ -10,22 +10,22 @@
 
 ## 1. 门禁分层
 
-| 层       | 门禁                                      | 命令 / 文件                                                        | PR 阻塞                      |
-| -------- | ----------------------------------------- | ------------------------------------------------------------------ | ---------------------------- |
-| 快速     | Lint / Typecheck（含复杂度/嵌套/参数/行长） | `turbo run lint typecheck --affected`                             | ✅                           |
-| 快速     | 3 个静态门禁（架构/proxy/版本）           | 合并为一个 step，见 `ci.yml#quality`                               | ✅                           |
-| 快速     | Prisma 漂移 + 在全新库真实 apply          | `scripts/check-prisma-migrations.mjs`                              | ✅                           |
-| 正确性   | 单元测试（affected，快）                  | `turbo run test --affected`                                        | ✅                           |
-| 正确性   | 全仓覆盖率（按包合并）                    | `gate:coverage`（merge + compare）                                 | ✅（core 硬阈值、下降 >2pt） |
-| 正确性   | 构建                                      | `turbo run build --affected`                                       | ✅                           |
-| 性能     | 路由首屏 JS 增长                          | `scripts/check-bundle-budget.mjs`                                  | ✅（>10%，有 baseline 时）   |
-| 安全 L2/L4 | 自研源码扫描（危险代码 / 基础设施）   | `security/scan.mjs`                                                | ✅                           |
-| 安全 L3  | 依赖漏洞                                  | `pnpm audit` + Trivy fs                                            | ✅（High/Critical）          |
-| 安全 L3  | PR 新增依赖审查                           | `dependency-review-action`                                         | ✅                           |
-| 安全     | SAST                                      | CodeQL（无构建模式）                                               | ⚠️ 观察中，不设为 required    |
-| 供应链   | action 固定到 SHA                         | `scripts/check-action-pins.mjs`                                    | ✅                           |
-| 交付     | Docker 镜像可构建 + 漏洞扫描              | `nightly.yml#image-scan`                                            | 每日（不进 PR）              |
-| 全量     | 全量构建 / 严格迁移 / 镜像扫描            | `nightly.yml`                                                      | 每日 / 发布前阻断             |
+| 层         | 门禁                                        | 命令 / 文件                           | PR 阻塞                      |
+| ---------- | ------------------------------------------- | ------------------------------------- | ---------------------------- |
+| 快速       | Lint / Typecheck（含复杂度/嵌套/参数/行长） | `turbo run lint typecheck --affected` | ✅                           |
+| 快速       | 4 个静态门禁（测试目录/架构/proxy/版本）    | 合并为一个 step，见 `ci.yml#quality`  | ✅                           |
+| 快速       | Prisma 漂移 + 在全新库真实 apply            | `scripts/check-prisma-migrations.mjs` | ✅                           |
+| 正确性     | 单元测试（affected，快）                    | `turbo run test --affected`           | ✅                           |
+| 正确性     | 全仓覆盖率（按包合并）                      | `gate:coverage`（merge + compare）    | ✅（core 硬阈值、下降 >2pt） |
+| 正确性     | 构建                                        | `turbo run build --affected`          | ✅                           |
+| 性能       | 路由首屏 JS 增长                            | `scripts/check-bundle-budget.mjs`     | ✅（>10%，有 baseline 时）   |
+| 安全 L2/L4 | 自研源码扫描（危险代码 / 基础设施）         | `security/scan.mjs`                   | ✅                           |
+| 安全 L3    | 依赖漏洞                                    | `pnpm audit` + Trivy fs               | ✅（High/Critical）          |
+| 安全 L3    | PR 新增依赖审查                             | `dependency-review-action`            | ✅                           |
+| 安全       | SAST                                        | CodeQL（无构建模式）                  | ⚠️ 观察中，不设为 required   |
+| 供应链     | action 固定到 SHA                           | `scripts/check-action-pins.mjs`       | ✅                           |
+| 交付       | Docker 镜像可构建 + 漏洞扫描                | `nightly.yml#image-scan`              | 每日（不进 PR）              |
+| 全量       | 全量构建 / 严格迁移 / 镜像扫描              | `nightly.yml`                         | 每日 / 发布前阻断            |
 
 **Required status checks**（已在 `main` 分支保护中强制）：
 
@@ -191,6 +191,33 @@ parser、同一棵 AST，只为换一套规则；既慢又让"复杂度"变成�
 
 ---
 
+## 5.1 测试目录
+
+测试文件必须放在各包根的 `test/`，**不在 `src/` 里**。`check-test-placement.mjs`
+（`gate:tests`）在 `gates/quality` 里强制这条。
+
+```
+packages/core/src/permissions/index.ts  →  packages/core/test/permissions/index.test.ts
+apps/web/src/server/password.ts         →  apps/web/test/server/password.test.ts
+```
+
+各包 `vitest.config.ts` 对应写：`test.include: ["test/**/*.test.ts"]`、
+`coverage.include: ["src/**/*.ts"]`。两者刻意分开：测试不参与覆盖率分母，
+源码不因为测试搬家而漏统计。
+
+违规时的输出会直接给出目标路径：
+
+```
+[test-placement] ✖ 发现 1 个测试文件不在 test/ 目录：
+  packages/ui/src/index.test.ts
+    → 请移到 packages/ui/test/index.test.ts
+```
+
+为什么单独设门禁：测试留在 `src/` 里会被 tsc 编译、被打包器扫到；一旦覆盖率
+的 `exclude` 漏写，测试文件还会被当成"未覆盖的源码"拉低分母——两个方向都错。
+
+---
+
 ## 6. Next.js 16 `proxy.ts` 检查
 
 `check-proxy-boundaries.mjs` 会：
@@ -226,7 +253,7 @@ apps/web/.next/diagnostics/route-bundle-stats.json
 | 检查                            | 位置         | 说明                                                       |
 | ------------------------------- | ------------ | ---------------------------------------------------------- |
 | `pnpm audit --audit-level=high` | `ci.yml`     | Critical/High 阻塞；Medium/Low 仅记录                      |
-| 密钥扫描                        | —            | **已移除**，见 §12.3：自研正则误报收不住，不如不做        |
+| 密钥扫描                        | —            | **已移除**，见 §12.3：自研正则误报收不住，不如不做         |
 | CodeQL                          | `codeql.yml` | `security-extended`；初期不设为 required，观察误报后再收紧 |
 | Trivy / 镜像扫描                | 发布流水线   | 已在 nightly/发布阶段预留，避免拖慢 PR                     |
 

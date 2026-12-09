@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { LocalStorageAdapter } from "./local-storage";
+import { LocalStorageAdapter } from "../../src/storage/local-storage";
 
 describe("LocalStorageAdapter", () => {
   it("stores, reads and deletes files", async () => {

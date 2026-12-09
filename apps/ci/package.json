@@ -13,7 +13,8 @@
     "gate:bundle": "node scripts/check-bundle-budget.mjs",
     "gate:versions": "node scripts/check-version-baseline.mjs",
     "gate:security": "node security/scan.mjs --tracked",
-    "gate:actions": "node scripts/check-action-pins.mjs"
+    "gate:actions": "node scripts/check-action-pins.mjs",
+    "gate:tests": "node scripts/check-test-placement.mjs"
   },
   "devDependencies": {
     "dependency-cruiser": "^16.10.0",

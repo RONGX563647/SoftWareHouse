@@ -5,7 +5,7 @@ import {
   hashPassword,
   validatePasswordStrength,
   verifyPassword,
-} from "./password";
+} from "../../src/server/password";
 
 describe("hashPassword / verifyPassword", () => {
   it("round-trips a correct password", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOGIN_ERROR_MESSAGES, resolveLoginError } from "./login-errors";
+import { LOGIN_ERROR_MESSAGES, resolveLoginError } from "../../../src/features/auth/login-errors";
 
 describe("resolveLoginError", () => {
   it("returns null for empty input", () => {

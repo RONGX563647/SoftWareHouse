@@ -23,16 +23,16 @@ Next.js 16 + React 19 + Tailwind v4 + Prisma 6 + PostgreSQL 17 全栈 Monorepo�
 
 ### 1.1 CI 门禁速查（动手前先看这张表）
 
-| required check | 会在什么情况下挡住你 | 本地对应命令 |
-| --- | --- | --- |
-| `gates/quality` | lint / typecheck / 复杂度 / 架构 / proxy / 版本基线 | `pnpm lint`、`pnpm typecheck`、`gate:complexity`、`gate:architecture`、`gate:proxy`、`gate:versions` |
-| `gates/prisma` | 改了 schema 却没迁移，或迁移跑不通 | `PRISMA_SHADOW_DATABASE_URL=... gate:prisma` |
-| `gates/test` | 单测失败 | `pnpm test` |
-| `gates/coverage` | 覆盖率下降 >2pt 或低于阈值 | `pnpm test:coverage` + `gate:coverage` |
-| `gates/build` | 构建失败或首屏 JS 增长 >10% | `pnpm turbo run build` + `gate:bundle` |
-| `gates/security` | L1 密钥 / L2 危险代码 / L3 依赖 CVE / L4 基础设施 | `node apps/ci/security/scan.mjs --tracked` |
-| `gates/dependency-review` | PR 新增依赖有高危 CVE 或不允许的许可证 | 无法本地复现，交 CI |
-| `gates/docker` | 两个 Dockerfile 构建失败（仅镜像输入变化时触发） | `docker build -f infra/docker/web.Dockerfile .` |
+| required check            | 会在什么情况下挡住你                                             | 本地对应命令                                                                                    |
+| ------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `gates/quality`           | lint（含复杂度）/ typecheck / 测试目录 / 架构 / proxy / 版本基线 | `pnpm lint`、`pnpm typecheck`、`gate:tests`、`gate:architecture`、`gate:proxy`、`gate:versions` |
+| `gates/prisma`            | 改了 schema 却没迁移，或迁移跑不通                               | `PRISMA_SHADOW_DATABASE_URL=... gate:prisma`                                                    |
+| `gates/test`              | 单测失败                                                         | `pnpm test`                                                                                     |
+| `gates/coverage`          | 覆盖率下降 >2pt 或低于阈值                                       | `pnpm test:coverage` + `gate:coverage`                                                          |
+| `gates/build`             | 构建失败或首屏 JS 增长 >10%                                      | `pnpm turbo run build` + `gate:bundle`                                                          |
+| `gates/security`          | L1 密钥 / L2 危险代码 / L3 依赖 CVE / L4 基础设施                | `node apps/ci/security/scan.mjs --tracked`                                                      |
+| `gates/dependency-review` | PR 新增依赖有高危 CVE 或不允许的许可证                           | 无法本地复现，交 CI                                                                             |
+| nightly `image-scan`      | 两个 Dockerfile 构建失败或镜像有高危漏洞（每日，不阻塞 PR）      | `docker build -f infra/docker/web.Dockerfile .`                                                 |
 
 > 记住三件事：**先跑 `scan.mjs`（最便宜）**、**按改动范围选门禁**、**红灯先读日志**。
 
@@ -66,7 +66,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 node apps/ci/security/scan.mjs --tracked
-pnpm --filter @softfactory/ci run gate:complexity
+pnpm --filter @softfactory/ci run gate:tests
 pnpm --filter @softfactory/ci run gate:architecture
 pnpm --filter @softfactory/ci run gate:proxy
 pnpm --filter @softfactory/ci run gate:versions
@@ -74,12 +74,13 @@ pnpm --filter @softfactory/ci run gate:versions
 
 按触发条件追加（不要无条件全跑）：
 
-| 改动涉及 | 追加 |
-| --- | --- |
-| `packages/db/prisma/**` | `PRISMA_SHADOW_DATABASE_URL=... pnpm --filter @softfactory/ci run gate:prisma` |
-| `packages/*/src/**`、`apps/*/src/**`、各包 `vitest.config.*`、lockfile | `pnpm test:coverage` + `pnpm --filter @softfactory/ci run gate:coverage` |
-| `apps/web/**`（路由/组件） | `pnpm turbo run build --filter @softfactory/web` + `gate:bundle` |
-| `infra/docker/**`、`infra/nginx/**`、`.github/workflows/**` | `node apps/ci/security/scan.mjs --tracked`（必跑，不要只看 diff） |
+| 改动涉及                                                               | 追加                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `packages/db/prisma/**`                                                | `PRISMA_SHADOW_DATABASE_URL=... pnpm --filter @softfactory/ci run gate:prisma` |
+| `packages/*/test/**`、`apps/*/test/**`（测试位置）                     | `pnpm --filter @softfactory/ci run gate:tests`                                 |
+| `packages/*/src/**`、`apps/*/src/**`、各包 `vitest.config.*`、lockfile | `pnpm test:coverage` + `pnpm --filter @softfactory/ci run gate:coverage`       |
+| `apps/web/**`（路由/组件）                                             | `pnpm turbo run build --filter @softfactory/web` + `gate:bundle`               |
+| `infra/docker/**`、`infra/nginx/**`、`.github/workflows/**`            | `node apps/ci/security/scan.mjs --tracked`（必跑，不要只看 diff）              |
 
 ### 2.3 提交与 PR
 
@@ -95,7 +96,7 @@ gh pr create --base main --fill
 
 ### 2.4 合入条件（缺一不可）
 
-1. 以下 required checks 全部通过：`gates/quality`、`gates/prisma`、`gates/test`、`gates/coverage`、`gates/build`、`gates/security`、`gates/dependency-review`、`gates/docker`。
+1. 以下 required checks 全部通过：`gates/quality`、`gates/prisma`、`gates/test`、`gates/coverage`、`gates/build`、`gates/security`、`gates/dependency-review`。
 2. PR 与 `main` 无冲突。
 3. 使用 **squash merge** 合入，合入后删除远端分支。
 
@@ -131,22 +132,23 @@ gh pr merge <number> --squash --delete-branch
 
 ### 3.1 门禁分层（写代码时就按这个对齐）
 
-| 层 | 门禁 | 触发 |
-| --- | --- | --- |
-| 快速 | `gates/quality`：lint、typecheck、复杂度、架构、proxy、版本基线 | 每次 PR |
-| 数据 | `gates/prisma`：迁移漂移 + 在独立空库真实 `migrate deploy` | 每次 PR |
-| 正确性 | `gates/test`（affected）、`gates/coverage`（全仓汇总） | 每次 PR / 变动时 |
-| 构建 | `gates/build`：affected 构建 + 路由体积预算 | 每次 PR |
-| 安全 | `gates/security`：L1 密钥 / L2 代码 / L3 依赖 / L4 基础设施 | 每次 PR |
-| 安全 | `gates/dependency-review`：本 PR 新增依赖的 CVE 与许可证 | PR |
-| 交付 | `gates/docker`：web / worker 镜像可构建 | 每次 PR |
-| 全量 | nightly：全量测试、严格迁移、镜像漏洞扫描 | 每日 |
+| 层     | 门禁                                                                          | 触发             |
+| ------ | ----------------------------------------------------------------------------- | ---------------- |
+| 快速   | `gates/quality`：lint（含复杂度）、typecheck、测试目录、架构、proxy、版本基线 | 每次 PR          |
+| 数据   | `gates/prisma`：迁移漂移 + 在独立空库真实 `migrate deploy`                    | 每次 PR          |
+| 正确性 | `gates/test`（affected）、`gates/coverage`（全仓汇总）                        | 每次 PR / 变动时 |
+| 构建   | `gates/build`：affected 构建 + 路由体积预算                                   | 每次 PR          |
+| 安全   | `gates/security`：L2 代码 / L3 依赖 / L4 基础设施                             | 每次 PR          |
+| 安全   | `gates/dependency-review`：本 PR 新增依赖的 CVE 与许可证                      | PR               |
+| 交付   | nightly `image-scan`：web / worker 镜像可构建 + 漏洞扫描                      | 每日（不进 PR）  |
+| 全量   | nightly：全量测试、严格迁移、镜像漏洞扫描                                     | 每日             |
 
 **多层漏洞模型（写代码前先自查，别等 CI 报）：**
 
-- **L1 secrets**：任何密钥、token、连接串都不许进仓库；示例值放 `.env.example` 且用占位符。
-- **L2 code**：不用 `eval`/`new Function`、不拼接 shell、不用 `dangerouslySetInnerHTML`、
-  不关 TLS 校验、不用 MD5/SHA1 做安全用途、不在 `$queryRaw` 模板里插值、不用 `Math.random` 生成 token。
+- **凭据**：任何密钥、token、连接串都不许进仓库；示例值放 `.env.example` 且用占位符。
+  > 注意：仓库**没有**自动密钥扫描（2026-12 有意移除，见 `apps/ci/README.md` §12.3）。
+  > 这条只能靠人和 code review 保证，不要假设 CI 会拦住。- **L2 code**：不用 `eval`/`new Function`、不拼接 shell、不用 `dangerouslySetInnerHTML`、
+  > 不关 TLS 校验、不用 MD5/SHA1 做安全用途、不在 `$queryRaw` 模板里插值、不用 `Math.random` 生成 token。
 - **L3 deps**：新增依赖先确认无高危 CVE；升大版本要单独 PR。
 - **L4 infra**：Dockerfile 固定基础镜像 tag + 非 root 用户；compose 生产口令走环境变量；nginx 必须带安全响应头。
 
@@ -158,7 +160,7 @@ CI 的每个 job 都能在本地复现，但**按改动范围**挑最小的那�
 
 ```bash
 node apps/ci/security/scan.mjs --tracked       # 改代码/配置后最便宜的检查，先跑这个
-pnpm --filter @softfactory/ci run gate:complexity   # 只改了函数逻辑时
+pnpm --filter @softfactory/ci run gate:tests        # 动了测试文件位置时
 pnpm test:coverage                              # 改了含测试的 src 时（比 pnpm test 慢）
 ```
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn } from "./index";
+import { cn } from "../src/index";
 
 describe("cn", () => {
   it("merges class names", () => {

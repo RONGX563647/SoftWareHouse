@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QUEUE_NAMES, type QueueName } from "./queues";
+import { QUEUE_NAMES, type QueueName } from "../src/queues";
 
 describe("QUEUE_NAMES", () => {
   it("is non-empty and duplicate-free", () => {

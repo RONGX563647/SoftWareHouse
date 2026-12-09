@@ -10,7 +10,7 @@ import {
   type Actor,
   type OrgRole,
   type ProjectRole,
-} from "./index";
+} from "../../src/permissions/index";
 
 /**
  * 权限矩阵的「期望值」独立写在这里，不 import 实现里的表。
