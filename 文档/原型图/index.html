@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型图模块导航 · AI 软件工厂</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body{background:#f4f5f7}
+  .hub{max-width:1040px;margin:56px auto;padding:0 24px}
+  .hub h1{font-size:24px;margin:0 0 6px}
+  .hub p{color:#6b7280;font-size:12px;margin:0 0 24px}
+  .hub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .hub a{
+    display:block;background:#fff;border:1px solid var(--line);border-radius:8px;
+    padding:16px;text-decoration:none;color:var(--ink);transition:.15s;
+  }
+  .hub a:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(17,24,39,.06)}
+  .hub a b{display:block;font-size:14px;margin-bottom:4px}
+  .hub a span{font-size:11px;color:var(--muted)}
+  .hub .proto-link{grid-column:1/-1;border-color:#c7d7fe;background:#f7faff}
+</style>
+</head>
+<body>
+<div class="hub">
+  <h1>原型图 · 页面模块导航</h1>
+  <p>每个模块拆分为独立 HTML，共用 common.css 与 app.js；示例原型 prototype-crm.html 可直接打开。</p>
+  <div class="hub-grid">
+    <a href="login.html"><b>登录</b><span>账号密码 / 企业 SSO · 退出后跳转</span></a><a href="dashboard.html"><b>工作台</b><span>#/dashboard</span></a><a href="my.html"><b>我的</b><span>#/my · 个人任务 / Bug / 需求 / 发布面板</span></a><a href="todos.html"><b>待办</b><span>#/todos</span></a><a href="requirements.html"><b>需求池</b><span>#/requirements</span></a><a href="projects.html"><b>项目</b><span>#/projects</span></a><a href="project.html"><b>项目详情</b><span>#/project/1</span></a><a href="prototype.html"><b>原型图</b><span>#/prototype/1/R-104</span></a><a href="new.html"><b>新建项目</b><span>#/new</span></a><a href="ai.html"><b>AI 工作台</b><span>#/ai</span></a><a href="pipeline.html"><b>流水线</b><span>#/pipelines · AI 阶段 + CI 运行</span></a><a href="release.html"><b>发布与环境</b><span>#/releases · 环境状态 / 发布审批 / 回滚</span></a><a href="artifacts.html"><b>产物中心</b><span>#/artifacts · 验收清单 / 批量通过 / 发布追溯</span></a><a href="knowledge.html"><b>知识库</b><span>#/knowledge · 目录 / 文章 / 阅读</span></a><a href="agents.html"><b>智能体中心</b><span>#/agents · 平台沙盒 / 共享会话 / 成员权限 / 用量</span></a><a href="settings.html"><b>设置</b><span>#/settings · 成员 / 集成 / 审计</span></a><a href="placeholder.html"><b>占位页</b><span>#/requirements</span></a>
+    <a class="proto-link" href="prototype-crm.html"><b>示例原型图 · prototype-crm.html</b><span>企业级 CRM 客户列表 / 数据导入 / 合同管理 / 权限与角色</span></a>
+  </div>
+</div>
+</body>
+</html>

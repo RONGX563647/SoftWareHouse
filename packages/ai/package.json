@@ -1,0 +1,23 @@
+{
+  "name": "@softfactory/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "echo \"no ai tests yet\""
+  },
+  "dependencies": {
+    "@softfactory/core": "workspace:*",
+    "ai": "7.1.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

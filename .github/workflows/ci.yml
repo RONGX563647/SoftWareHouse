@@ -1,0 +1,223 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: "10"
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  # Turborepo uses these to compute the affected package set on PRs.
+  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || '' }}
+  TURBO_SCM_HEAD: ${{ github.sha }}
+  TURBO_AFFECTED: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+
+jobs:
+  quality:
+    name: gates/quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./apps/ci/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Lint (affected)
+        run: pnpm turbo run lint $TURBO_AFFECTED
+      - name: Typecheck (affected)
+        run: pnpm turbo run typecheck $TURBO_AFFECTED
+      - name: Complexity gate
+        run: pnpm --filter @softfactory/ci run gate:complexity
+      - name: Architecture boundaries
+        run: pnpm --filter @softfactory/ci run gate:architecture
+      - name: Next.js proxy boundary
+        run: pnpm --filter @softfactory/ci run gate:proxy
+      - name: Version baseline
+        run: pnpm --filter @softfactory/ci run gate:versions
+
+  prisma:
+    name: gates/prisma
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PRISMA_SHADOW_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/shadow?schema=public
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./apps/ci/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Create disposable shadow database
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE shadow;"
+      - name: Prisma schema / migration drift
+        run: pnpm --filter @softfactory/ci run gate:prisma
+
+  changes:
+    name: gates/changes
+    runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.filter.outputs.coverage }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            coverage:
+              - 'packages/core/**'
+              - 'apps/web/src/**'
+              - 'vitest.config.*'
+              - 'pnpm-lock.yaml'
+              - 'apps/ci/configs/vitest.coverage.ts'
+
+  test:
+    name: gates/test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./apps/ci/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Unit tests (affected)
+        run: pnpm turbo run test $TURBO_AFFECTED
+
+  coverage:
+    name: gates/coverage
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether full coverage is required
+        id: scope
+        shell: bash
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ needs.changes.outputs.coverage }}" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: ./apps/ci/actions/setup
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Restore coverage baseline
+        if: steps.scope.outputs.run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/ci/baseline
+          key: coverage-baseline-${{ github.base_ref || 'main' }}-${{ github.sha }}
+          restore-keys: |
+            coverage-baseline-${{ github.base_ref || 'main' }}-
+      - name: Full unit tests with coverage
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm turbo run test -- --coverage
+      - name: Coverage gate
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @softfactory/ci run gate:coverage
+      - name: Prepare coverage baseline (main)
+        if: steps.scope.outputs.run == 'true' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p apps/ci/baseline
+          cp coverage/coverage-summary.json apps/ci/baseline/coverage-summary.json
+      - name: Save coverage baseline cache (main)
+        if: steps.scope.outputs.run == 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: apps/ci/baseline
+          key: coverage-baseline-main-${{ github.sha }}
+      - name: No coverage-relevant changes
+        if: steps.scope.outputs.run != 'true'
+        run: echo "No coverage-relevant changes; full coverage gate is not required for this PR."
+
+  build:
+    name: gates/build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./apps/ci/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Restore bundle baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/ci/baseline
+          key: bundle-baseline-${{ github.base_ref || 'main' }}-${{ github.sha }}
+          restore-keys: |
+            bundle-baseline-${{ github.base_ref || 'main' }}-
+      - name: Build (affected)
+        run: pnpm turbo run build $TURBO_AFFECTED
+      - name: Route bundle budget
+        run: pnpm --filter @softfactory/ci run gate:bundle
+      - name: Prepare bundle baseline (main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p apps/ci/baseline
+          if [ -f apps/web/.next/diagnostics/route-bundle-stats.json ]; then
+            cp apps/web/.next/diagnostics/route-bundle-stats.json apps/ci/baseline/route-bundle-stats.json
+          fi
+      - name: Save bundle baseline cache (main)
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: apps/ci/baseline
+          key: bundle-baseline-main-${{ github.sha }}
+
+  security:
+    name: gates/security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./apps/ci/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

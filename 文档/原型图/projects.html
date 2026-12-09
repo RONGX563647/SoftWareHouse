@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目 · AI 软件工厂（原型图）</title>
+<link rel="stylesheet" href="common.css">
+<script>
+  window.PROTOTYPE_SPLIT = true;
+  // 该页面固定打开对应模块，方便作为独立原型页查看
+  if (!location.hash || location.hash === '#/') location.hash = '#/projects';
+</script>
+</head>
+<body data-role="lead">
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+    <rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24">
+    <circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+    <path d="M7.5 6h9M5 8.5v3a2 2 0 0 0 2 2h5M19 8.5v3a2 2 0 0 1-2 2h-5"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24">
+    <rect x="4" y="8" width="16" height="11" rx="2.5"/>
+    <path d="M12 8V4M8 13h.01M16 13h.01M9 19v2M15 19v2"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
+  </symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24">
+    <path d="M12 3c3 1.5 5 4.6 5 8l-5 5-5-5c0-3.4 2-6.5 5-8z"/><circle cx="12" cy="9" r="1.6"/>
+    <path d="M7.5 15.5 5 21l5.5-2.5M16.5 15.5 19 21l-5.5-2.5"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5V13M21 8.5V16l-9 4.5"/>
+  </symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 19.5V4.5M9 7h7M9 11h5"/>
+  </symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>
+    <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div class="brand-text"><strong>软件工厂</strong><span>SoftFactory</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">总览</div>
+      <a href="#/dashboard" data-nav="dashboard"><svg><use href="#i-grid"/></svg>工作台</a>
+      <div class="nav-label">研发</div>
+      <a href="#/projects" data-nav="projects"><svg><use href="#i-folder"/></svg>项目</a>
+      <a href="#/requirements" data-nav="requirements"><svg><use href="#i-list"/></svg>任务</a>
+      <a href="#/pipelines" data-nav="pipelines"><svg><use href="#i-flow"/></svg>流水线<span class="badge">2</span></a>
+      <a href="#/releases" data-nav="releases"><svg><use href="#i-rocket"/></svg>发布与环境</a>
+      <div class="nav-label">资产</div>
+      <a href="#/artifacts" data-nav="artifacts"><svg><use href="#i-box"/></svg>产物中心</a>
+      <a href="#/knowledge" data-nav="knowledge"><svg><use href="#i-book"/></svg>知识库</a>
+      <div class="nav-label">智能与分析</div>
+      <a href="#/ai" data-nav="ai"><svg><use href="#i-spark"/></svg>AI 工作台<span class="badge new">NEW</span></a>
+      <a href="#/agents" data-nav="agents"><svg><use href="#i-bot"/></svg>智能体</a>
+      <a href="#/metrics" data-nav="metrics"><svg><use href="#i-chart"/></svg>度量分析</a>
+      <div class="nav-label">设置</div>
+      <a href="#/settings" data-nav="settings"><svg><use href="#i-gear"/></svg>设置</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div>本月 AI 额度</div>
+      <div class="quota-bar"><i></i></div>
+      <div class="q-row"><span>6.2 万 tokens</span><span>62%</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">AI 软件工厂 / <b id="crumb">工作台</b></div>
+      <div class="search">
+        <svg><use href="#i-search"/></svg>
+        <span>搜索项目 / 任务 / Agent</span>
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="top-actions">
+        <div class="role-switch" role="group" aria-label="角色切换">
+          <button class="active" data-role="lead" title="研发负责人视角">负责人</button>
+          <button data-role="dev" title="开发者视角">开发者</button>
+          <button data-role="pm" title="产品经理视角">产品</button>
+        </div>
+        <button class="icon-btn" title="通知" aria-label="通知">
+          <svg><use href="#i-bell"/></svg><span class="dot"></span>
+        </button>
+        <div class="avatar" title="张明（演示账号）">张</div>
+      </div>
+    </header>
+
+    <main class="view">
+      <section id="view-projects">
+        <div class="page-head">
+          <div>
+            <h1>项目</h1>
+            <p class="sub">共 <span id="proj-count">10</span> 个项目 · 进行中 6 · 待审核 1 · 需关注 / 高风险 4</p>
+          </div>
+          <div>
+            <a class="btn primary" href="#/new"><svg><use href="#i-plus"/></svg>新建项目</a>
+          </div>
+        </div>
+
+        <div class="page-tabs" role="tablist" aria-label="项目页签">
+          <button class="active" data-ptab="list">项目列表</button>
+          <button data-ptab="insight">项目洞察</button>
+          <button data-ptab="templates">模板库</button>
+        </div>
+
+        <div class="ptab-pane" id="ptab-list">
+        <div class="proj-toolbar">
+          <div class="seg-tabs" role="tablist" aria-label="项目范围">
+            <button class="active" data-scope="all">全部 <span class="count">10</span></button>
+            <button data-scope="owner">我负责的 <span class="count">2</span></button>
+            <button data-scope="member">我参与的 <span class="count">5</span></button>
+          </div>
+          <div class="view-toggle" role="group" aria-label="视图切换">
+            <button class="active" data-view="table">表格</button>
+            <button data-view="cards">卡片</button>
+          </div>
+        </div>
+
+        <div class="lifecycle-tabs" role="tablist" aria-label="生命周期">
+          <button class="active" data-life="all">全部 <span class="count">10</span></button>
+          <button data-life="active">进行中 <span class="count">6</span></button>
+          <button data-life="review">待审核 <span class="count">1</span></button>
+          <button data-life="archived">已归档 <span class="count">3</span></button>
+        </div>
+
+        <div class="filter-bar">
+          <input id="project-search" class="input" type="search" placeholder="搜索项目名称…">
+          <select id="filter-stage" class="select" aria-label="按阶段筛选">
+            <option value="">全部阶段</option>
+            <option>需求澄清</option>
+            <option>AI 编码中</option>
+            <option>待审核</option>
+            <option>测试中</option>
+            <option>待发布</option>
+            <option>已上线</option>
+            <option>已归档</option>
+          </select>
+          <select id="filter-owner" class="select" aria-label="按负责人筛选">
+            <option value="">全部负责人</option>
+            <option>张明</option><option>李娜</option><option>陈涛</option>
+            <option>周敏</option><option>赵磊</option><option>王磊</option>
+          </select>
+          <select id="filter-type" class="select" aria-label="按项目类型筛选">
+            <option value="">全部类型</option>
+            <option>Web 应用</option><option>小程序</option><option>内部系统</option>
+            <option>数据应用</option><option>营销页面</option>
+          </select>
+          <select id="filter-risk" class="select" aria-label="按风险筛选">
+            <option value="">全部风险</option>
+            <option>正常</option><option>需关注</option><option>高风险</option>
+          </select>
+          <button class="btn" id="filter-reset">重置</button>
+        </div>
+
+        <div class="projects-table">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>项目</th><th>类型</th><th>阶段</th>
+                    <th>负责人 / 工时</th><th>风险</th><th>任务进度</th><th>版本</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-project data-name="企业级 CRM 重构" data-type="Web 应用" data-stage="AI 编码中" data-owner="张明" data-risk="正常" data-scope="owner member" data-updated="8 分钟前" data-progress="68" data-done="42" data-total="68" data-hours="286" data-members="3" data-ver="v1.3" data-href="#/project/1">
+                    <td><div class="proj-name">企业级 CRM 重构</div><div class="proj-sub">更新于 8 分钟前</div></td>
+                    <td>Web 应用</td>
+                    <td>AI 编码中</td>
+                    <td><div>张明</div><div class="proj-sub">3 人 · 286 工时</div></td>
+                    <td><span class="pill ok"><i></i>正常</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:62%"></i></div><span>62%</span></div><div class="proj-sub">42 / 68 任务</div></td>
+                    <td><span class="tag task">v1.3</span></td><td><a class="btn sm" href="#/project/1">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="智能客服工单系统" data-type="内部系统" data-stage="待审核" data-owner="李娜" data-risk="需关注" data-scope="member" data-updated="21 分钟前" data-progress="82" data-done="31" data-total="38" data-hours="214" data-members="2" data-ver="v1.1" data-href="#/project/2">
+                    <td><div class="proj-name">智能客服工单系统</div><div class="proj-sub">更新于 21 分钟前</div></td>
+                    <td>内部系统</td>
+                    <td>待审核</td>
+                    <td><div>李娜</div><div class="proj-sub">2 人 · 214 工时</div></td>
+                    <td><span class="pill warn"><i></i>需关注</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:82%"></i></div><span>82%</span></div><div class="proj-sub">31 / 38 任务</div></td>
+                    <td><span class="tag task">v1.1</span></td><td><a class="btn sm" href="#/project/2">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="移动端电商小程序" data-type="小程序" data-stage="需求澄清" data-owner="陈涛" data-risk="需关注" data-scope="member" data-updated="1 小时前" data-progress="24" data-done="12" data-total="50" data-hours="92" data-members="2" data-ver="v0.9" data-href="#/project/3">
+                    <td><div class="proj-name">移动端电商小程序</div><div class="proj-sub">更新于 1 小时前</div></td>
+                    <td>小程序</td>
+                    <td>需求澄清</td>
+                    <td><div>陈涛</div><div class="proj-sub">2 人 · 92 工时</div></td>
+                    <td><span class="pill warn"><i></i>需关注</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:24%"></i></div><span>24%</span></div><div class="proj-sub">12 / 50 任务</div></td>
+                    <td><span class="tag task">v0.9</span></td><td><a class="btn sm" href="#/project/3">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="数据中台报表" data-type="数据应用" data-stage="测试中" data-owner="周敏" data-risk="高风险" data-scope="" data-updated="2 小时前" data-progress="91" data-done="48" data-total="52" data-hours="318" data-members="4" data-ver="v2.0" data-href="#/project/4">
+                    <td><div class="proj-name">数据中台报表</div><div class="proj-sub">更新于 2 小时前</div></td>
+                    <td>数据应用</td>
+                    <td>测试中</td>
+                    <td><div>周敏</div><div class="proj-sub">4 人 · 318 工时</div></td>
+                    <td><span class="pill bad"><i></i>高风险</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:92%"></i></div><span>92%</span></div><div class="proj-sub">48 / 52 任务</div></td>
+                    <td><span class="tag task">v2.0</span></td><td><a class="btn sm" href="#/project/4">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="内部 OA 审批流" data-type="内部系统" data-stage="已上线" data-owner="赵磊" data-risk="正常" data-scope="" data-updated="昨天" data-progress="100" data-done="36" data-total="36" data-hours="176" data-members="3" data-ver="v3.2" data-href="#/project/5">
+                    <td><div class="proj-name">内部 OA 审批流</div><div class="proj-sub">更新于昨天</div></td>
+                    <td>内部系统</td>
+                    <td>已上线</td>
+                    <td><div>赵磊</div><div class="proj-sub">3 人 · 176 工时</div></td>
+                    <td><span class="pill ok"><i></i>正常</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div><div class="proj-sub">36 / 36 任务</div></td>
+                    <td><span class="tag task">v3.2</span></td><td><a class="btn sm" href="#/project/5">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="营销活动页生成器" data-type="营销页面" data-stage="AI 编码中" data-owner="张明" data-risk="正常" data-scope="owner member" data-updated="3 小时前" data-progress="55" data-done="24" data-total="44" data-hours="148" data-members="2" data-ver="v1.0" data-href="#/project/6">
+                    <td><div class="proj-name">营销活动页生成器</div><div class="proj-sub">更新于 3 小时前</div></td>
+                    <td>营销页面</td>
+                    <td>AI 编码中</td>
+                    <td><div>张明</div><div class="proj-sub">2 人 · 148 工时</div></td>
+                    <td><span class="pill ok"><i></i>正常</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:55%"></i></div><span>55%</span></div><div class="proj-sub">24 / 44 任务</div></td>
+                    <td><span class="tag task">v1.0</span></td><td><a class="btn sm" href="#/project/6">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="供应链预测看板" data-type="数据应用" data-stage="待发布" data-owner="李娜" data-risk="正常" data-scope="" data-updated="5 小时前" data-progress="96" data-done="28" data-total="30" data-hours="132" data-members="2" data-ver="v1.2" data-href="#/project/7">
+                    <td><div class="proj-name">供应链预测看板</div><div class="proj-sub">更新于 5 小时前</div></td>
+                    <td>数据应用</td>
+                    <td>待发布</td>
+                    <td><div>李娜</div><div class="proj-sub">2 人 · 132 工时</div></td>
+                    <td><span class="pill ok"><i></i>正常</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:93%"></i></div><span>93%</span></div><div class="proj-sub">28 / 30 任务</div></td>
+                    <td><span class="tag task">v1.2</span></td><td><a class="btn sm" href="#/project/7">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="会员积分小程序" data-type="小程序" data-stage="测试中" data-owner="王磊" data-risk="需关注" data-scope="member" data-updated="昨天" data-progress="88" data-done="35" data-total="40" data-hours="198" data-members="3" data-ver="v1.4" data-href="#/project/8">
+                    <td><div class="proj-name">会员积分小程序</div><div class="proj-sub">更新于昨天</div></td>
+                    <td>小程序</td>
+                    <td>测试中</td>
+                    <td><div>王磊</div><div class="proj-sub">3 人 · 198 工时</div></td>
+                    <td><span class="pill warn"><i></i>需关注</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:88%"></i></div><span>88%</span></div><div class="proj-sub">35 / 40 任务</div></td>
+                    <td><span class="tag task">v1.4</span></td><td><a class="btn sm" href="#/project/8">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="官网品牌改版" data-type="营销页面" data-stage="已归档" data-owner="陈涛" data-risk="正常" data-scope="" data-updated="3 周前" data-progress="100" data-done="22" data-total="22" data-hours="88" data-members="2" data-ver="v2.1" data-href="#/project/9">
+                    <td><div class="proj-name">官网品牌改版</div><div class="proj-sub">更新于 3 周前</div></td>
+                    <td>营销页面</td>
+                    <td>已归档</td>
+                    <td><div>陈涛</div><div class="proj-sub">2 人 · 88 工时</div></td>
+                    <td><span class="pill ok"><i></i>正常</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div><div class="proj-sub">22 / 22 任务</div></td>
+                    <td><span class="tag task">v2.1</span></td><td><a class="btn sm" href="#/project/9">查看</a></td>
+                  </tr>
+                  <tr data-project data-name="旧版库存管理系统" data-type="内部系统" data-stage="已归档" data-owner="周敏" data-risk="正常" data-scope="" data-updated="1 个月前" data-progress="100" data-done="18" data-total="18" data-hours="64" data-members="1" data-ver="v1.0" data-href="#/project/10">
+                    <td><div class="proj-name">旧版库存管理系统</div><div class="proj-sub">更新于 1 个月前</div></td>
+                    <td>内部系统</td>
+                    <td>已归档</td>
+                    <td><div>周敏</div><div class="proj-sub">1 人 · 64 工时</div></td>
+                    <td><span class="pill ok"><i></i>正常</span></td>
+                    <td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div><div class="proj-sub">18 / 18 任务</div></td>
+                    <td><span class="tag task">v1.0</span></td><td><a class="btn sm" href="#/project/10">查看</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="projects-cards" hidden>
+          <div class="proj-grid" id="proj-grid"></div>
+        </div>
+
+        <div class="proj-empty" id="proj-empty" hidden>没有符合条件的项目，试试调整筛选条件。</div>
+
+        <div class="footnote">低保真原型 · 项目列表数据为 mock，「我的项目」Tab、生命周期、视图切换与筛选均可交互</div>
+        </div><!-- /ptab-list -->
+
+        <!-- ===== 项目洞察 ===== -->
+        <div class="ptab-pane" id="ptab-insight" hidden>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">按时交付率</div>
+              <div class="value">83%</div>
+              <div class="delta up">较上月 +4%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">平均交付周期</div>
+              <div class="value">9.4 天</div>
+              <div class="delta up">较上月 -0.8 天</div>
+            </div>
+            <div class="kpi">
+              <div class="label">AI 代码采纳率</div>
+              <div class="value">64%</div>
+              <div class="delta up">较上月 +6%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">本周 AI 完成任务</div>
+              <div class="value">212</div>
+              <div class="delta up">环比 +18%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">流水线成功率</div>
+              <div class="value">92%</div>
+              <div class="delta warn">近 7 天失败 3 次</div>
+            </div>
+            <div class="kpi">
+              <div class="label">未关闭缺陷</div>
+              <div class="value">4</div>
+              <div class="delta bad">P0/P1 · 2 个超 24h</div>
+            </div>
+            <div class="kpi">
+              <div class="label">本月 AI 成本</div>
+              <div class="value">¥1,286</div>
+              <div class="delta warn">预算已用 62%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">风险项目</div>
+              <div class="value">4</div>
+              <div class="delta bad">1 个高风险</div>
+            </div>
+          </div>
+
+          <div class="grid-2 top">
+            <div class="col-stack">
+            <div class="card">
+              <div class="card-head">
+                <h3>交付趋势</h3>
+                <span class="hint">近 6 周 · 计划 vs 实际</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-legend"><span><i></i>计划</span><span><i class="actual"></i>实际</span></div>
+                <div class="chart-bars">
+                  <div class="col">
+                    <div class="bar-pair">
+                      <div class="bar" style="height:71px" title="计划 10 个"></div>
+                      <div class="bar actual" style="height:64px" title="实际 9 个"></div>
+                    </div>
+                    <span class="day">W45</span>
+                  </div>
+                  <div class="col">
+                    <div class="bar-pair">
+                      <div class="bar" style="height:86px" title="计划 12 个"></div>
+                      <div class="bar actual" style="height:79px" title="实际 11 个"></div>
+                    </div>
+                    <span class="day">W46</span>
+                  </div>
+                  <div class="col">
+                    <div class="bar-pair">
+                      <div class="bar" style="height:64px" title="计划 9 个"></div>
+                      <div class="bar actual" style="height:64px" title="实际 9 个"></div>
+                    </div>
+                    <span class="day">W47</span>
+                  </div>
+                  <div class="col">
+                    <div class="bar-pair">
+                      <div class="bar" style="height:100px" title="计划 14 个"></div>
+                      <div class="bar actual" style="height:86px" title="实际 12 个"></div>
+                    </div>
+                    <span class="day">W48</span>
+                  </div>
+                  <div class="col">
+                    <div class="bar-pair">
+                      <div class="bar" style="height:79px" title="计划 11 个"></div>
+                      <div class="bar actual" style="height:71px" title="实际 10 个"></div>
+                    </div>
+                    <span class="day">W49</span>
+                  </div>
+                  <div class="col">
+                    <div class="bar-pair">
+                      <div class="bar" style="height:93px" title="计划 13 个"></div>
+                      <div class="bar actual" style="height:86px" title="实际 12 个"></div>
+                    </div>
+                    <span class="day">W50</span>
+                  </div>
+                </div>
+                <div class="chart-note"><span>平均每周交付 10.5 个</span><span>计划达成率 91%</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>周交付明细</h3>
+                <span class="hint">近 6 周 · 计划 vs 实际</span>
+              </div>
+              <div class="table-wrap">
+                <table class="table-left-last">
+                  <thead>
+                    <tr><th>周次</th><th>计划交付</th><th>实际交付</th><th>达成率</th><th>延期任务</th><th>主要阻塞</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>W45</td><td>10</td><td>9</td><td>90%</td><td>1</td><td>权限规则待澄清</td></tr>
+                    <tr><td>W46</td><td>12</td><td>11</td><td>92%</td><td>1</td><td>客户自定义列排队</td></tr>
+                    <tr><td>W47</td><td>9</td><td>9</td><td>100%</td><td>0</td><td>—</td></tr>
+                    <tr><td>W48</td><td>14</td><td>12</td><td>86%</td><td>2</td><td>测试用例失败</td></tr>
+                    <tr><td>W49</td><td>11</td><td>10</td><td>91%</td><td>1</td><td>环境变量缺失</td></tr>
+                    <tr><td>W50</td><td>13</td><td>12</td><td>92%</td><td>1</td><td>覆盖率低于阈值</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="card">
+                <div class="card-head">
+                  <h3>阶段分布</h3>
+                  <span class="hint">10 个项目</span>
+                </div>
+                <div class="card-body">
+                  <div class="dist wide">
+                    <div class="dist-row"><span>AI 编码中</span><div class="dist-track"><i style="width:67%"></i></div><span class="pct">2</span></div>
+                    <div class="dist-row"><span>测试中</span><div class="dist-track"><i style="width:67%"></i></div><span class="pct">2</span></div>
+                    <div class="dist-row"><span>已上线/归档</span><div class="dist-track"><i style="width:100%"></i></div><span class="pct">3</span></div>
+                    <div class="dist-row"><span>需求澄清</span><div class="dist-track"><i style="width:33%"></i></div><span class="pct">1</span></div>
+                    <div class="dist-row"><span>待审核</span><div class="dist-track"><i style="width:33%"></i></div><span class="pct">1</span></div>
+                    <div class="dist-row"><span>待发布</span><div class="dist-track"><i style="width:33%"></i></div><span class="pct">1</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>风险与阻塞</h3>
+                  <span class="hint">3 项</span>
+                </div>
+                <div class="card-body">
+                  <div class="risk-row">
+                    <span class="sev bad"></span>
+                    <div class="risk-main">
+                      <div class="t">数据中台报表：流水线 #128 部署失败</div>
+                      <div class="m">缺少环境变量 DB_URL · 周敏 · 2 小时前</div>
+                    </div>
+                  </div>
+                  <div class="risk-row">
+                    <span class="sev warn"></span>
+                    <div class="risk-main">
+                      <div class="t">移动端电商小程序：3 个需求待澄清</div>
+                      <div class="m">阻塞 AI 编码启动 · 陈涛 · 1 天</div>
+                    </div>
+                  </div>
+                  <div class="risk-row">
+                    <span class="sev warn"></span>
+                    <div class="risk-main">
+                      <div class="t">会员积分小程序：覆盖率低于阈值</div>
+                      <div class="m">当前 61%，阈值 75% · 王磊 · 今天</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2 top">
+            <div class="card">
+              <div class="card-head">
+                <h3>项目健康度</h3>
+                <span class="hint">进度 · 缺陷 · 采纳率 · 成本</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>项目</th><th>进度</th><th>缺陷</th><th>AI 采纳率</th><th>本月成本</th><th>健康度</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="proj-name">企业级 CRM 重构</div></td>
+                      <td><div class="progress"><div class="track"><i style="width:68%"></i></div><span>68%</span></div></td>
+                      <td>1</td><td>71%</td><td>¥286</td>
+                      <td><span class="pill ok"><i></i>健康</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="proj-name">智能客服工单系统</div></td>
+                      <td><div class="progress"><div class="track"><i style="width:82%"></i></div><span>82%</span></div></td>
+                      <td>2</td><td>66%</td><td>¥214</td>
+                      <td><span class="pill warn"><i></i>关注</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="proj-name">移动端电商小程序</div></td>
+                      <td><div class="progress"><div class="track"><i style="width:24%"></i></div><span>24%</span></div></td>
+                      <td>0</td><td>58%</td><td>¥92</td>
+                      <td><span class="pill warn"><i></i>需求阻塞</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="proj-name">数据中台报表</div></td>
+                      <td><div class="progress"><div class="track"><i style="width:91%"></i></div><span>91%</span></div></td>
+                      <td>3</td><td>69%</td><td>¥318</td>
+                      <td><span class="pill bad"><i></i>风险</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="proj-name">营销活动页生成器</div></td>
+                      <td><div class="progress"><div class="track"><i style="width:55%"></i></div><span>55%</span></div></td>
+                      <td>0</td><td>62%</td><td>¥148</td>
+                      <td><span class="pill ok"><i></i>健康</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="proj-name">会员积分小程序</div></td>
+                      <td><div class="progress"><div class="track"><i style="width:88%"></i></div><span>88%</span></div></td>
+                      <td>2</td><td>60%</td><td>¥198</td>
+                      <td><span class="pill warn"><i></i>关注</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>成本分布</h3>
+                <span class="hint">本月 · token 折算</span>
+              </div>
+              <div class="card-body">
+                <div class="cost-row"><span>数据中台报表</span><div class="cost-track"><i style="width:100%"></i></div><span class="amt">¥318</span></div>
+                <div class="cost-row"><span>企业级 CRM 重构</span><div class="cost-track"><i style="width:90%"></i></div><span class="amt">¥286</span></div>
+                <div class="cost-row"><span>智能客服工单系统</span><div class="cost-track"><i style="width:67%"></i></div><span class="amt">¥214</span></div>
+                <div class="cost-row"><span>会员积分小程序</span><div class="cost-track"><i style="width:62%"></i></div><span class="amt">¥198</span></div>
+                <div class="cost-row"><span>营销活动页生成器</span><div class="cost-track"><i style="width:47%"></i></div><span class="amt">¥148</span></div>
+                <div class="cost-row"><span>移动端电商小程序</span><div class="cost-track"><i style="width:29%"></i></div><span class="amt">¥92</span></div>
+                <div class="chart-note"><span>合计 ¥1,286</span><span>预算 ¥2,074</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="footnote">项目洞察 · 数据为 mock；指标口径见各卡片标注（本周 / 近 6 周 / 本月）</div>
+        </div><!-- /ptab-insight -->
+
+        <!-- ===== 模板库 ===== -->
+        <div class="ptab-pane" id="ptab-templates" hidden>
+          <div class="tpl-grid">
+            <div class="tpl-card" data-tpl="crm">
+              <div class="tpl-icon">CRM</div>
+              <h4>企业级 CRM</h4>
+              <p>客户、商机、合同与跟进记录，含权限和销售报表模块。</p>
+              <div class="tpl-meta"><span>Web 应用</span><span>12 个模块</span><span>已用 6 次</span></div>
+              <div class="tpl-foot">
+                <button class="btn sm" data-tpl-preview="crm">预览</button>
+                <button class="btn sm primary" data-tpl-use="crm">使用模板</button>
+              </div>
+            </div>
+            <div class="tpl-card" data-tpl="cs">
+              <div class="tpl-icon">CS</div>
+              <h4>客服工单系统</h4>
+              <p>工单流转、SLA 计时、知识库与满意度评价。</p>
+              <div class="tpl-meta"><span>内部系统</span><span>9 个模块</span><span>已用 4 次</span></div>
+              <div class="tpl-foot">
+                <button class="btn sm" data-tpl-preview="cs">预览</button>
+                <button class="btn sm primary" data-tpl-use="cs">使用模板</button>
+              </div>
+            </div>
+            <div class="tpl-card" data-tpl="ec">
+              <div class="tpl-icon">EC</div>
+              <h4>电商小程序</h4>
+              <p>商品、购物车、订单、支付与优惠券，含移动端交互规范。</p>
+              <div class="tpl-meta"><span>小程序</span><span>14 个模块</span><span>已用 8 次</span></div>
+              <div class="tpl-foot">
+                <button class="btn sm" data-tpl-preview="ec">预览</button>
+                <button class="btn sm primary" data-tpl-use="ec">使用模板</button>
+              </div>
+            </div>
+            <div class="tpl-card" data-tpl="bi">
+              <div class="tpl-icon">BI</div>
+              <h4>数据看板</h4>
+              <p>指标定义、图表编排、订阅推送与阈值告警。</p>
+              <div class="tpl-meta"><span>数据应用</span><span>8 个模块</span><span>已用 5 次</span></div>
+              <div class="tpl-foot">
+                <button class="btn sm" data-tpl-preview="bi">预览</button>
+                <button class="btn sm primary" data-tpl-use="bi">使用模板</button>
+              </div>
+            </div>
+            <div class="tpl-card" data-tpl="oa">
+              <div class="tpl-icon">OA</div>
+              <h4>OA 审批流</h4>
+              <p>表单设计、流程编排、权限控制与消息通知。</p>
+              <div class="tpl-meta"><span>内部系统</span><span>10 个模块</span><span>已用 7 次</span></div>
+              <div class="tpl-foot">
+                <button class="btn sm" data-tpl-preview="oa">预览</button>
+                <button class="btn sm primary" data-tpl-use="oa">使用模板</button>
+              </div>
+            </div>
+            <div class="tpl-card" data-tpl="mkt">
+              <div class="tpl-icon">MKT</div>
+              <h4>营销活动页</h4>
+              <p>落地页、线索表单、埋点与 A/B 分流。</p>
+              <div class="tpl-meta"><span>营销页面</span><span>6 个模块</span><span>已用 11 次</span></div>
+              <div class="tpl-foot">
+                <button class="btn sm" data-tpl-preview="mkt">预览</button>
+                <button class="btn sm primary" data-tpl-use="mkt">使用模板</button>
+              </div>
+            </div>
+          </div>
+          <div class="footnote">模板库数据为 mock · 模板实例化后会保留需求、流水线与 Agent 配置</div>
+        </div><!-- /ptab-templates -->
+      </section>
+
+      <!-- ==================== ③ 项目详情 ==================== -->
+    </main>
+  </div>
+</div>
+
+<!-- ==================== 模板预览弹窗 ==================== -->
+<div class="tpl-modal" id="tpl-modal" hidden>
+  <div class="tpl-modal-backdrop" data-tpl-close></div>
+  <div class="tpl-modal-panel" role="dialog" aria-modal="true" aria-labelledby="tpl-modal-title">
+    <div class="tpl-modal-head">
+      <div class="tpl-icon" id="tpl-modal-icon">CRM</div>
+      <div class="tpl-modal-title">
+        <h2 id="tpl-modal-title">企业级 CRM</h2>
+        <div class="tpl-modal-sub" id="tpl-modal-sub">Web 应用 · 12 个模块 · 已用 6 次</div>
+      </div>
+      <button class="icon-btn" data-tpl-close aria-label="关闭模板预览">✕</button>
+    </div>
+    <div class="tpl-modal-tabs" role="tablist" aria-label="模板预览页签">
+      <button class="active" data-tpltab="overview">概览</button>
+      <button data-tpltab="modules">页面与模块</button>
+      <button data-tpltab="requirements">需求模板</button>
+      <button data-tpltab="pipeline">流水线与 Agent</button>
+    </div>
+    <div class="tpl-modal-body">
+      <div class="tpl-pane active" data-tplpane="overview" id="tpl-pane-overview"></div>
+      <div class="tpl-pane" data-tplpane="modules" id="tpl-pane-modules"></div>
+      <div class="tpl-pane" data-tplpane="requirements" id="tpl-pane-requirements"></div>
+      <div class="tpl-pane" data-tplpane="pipeline" id="tpl-pane-pipeline"></div>
+    </div>
+    <div class="tpl-modal-foot">
+      <span class="hint">实例化后保留需求模板、流水线与 Agent 配置，可继续编辑</span>
+      <div class="actions">
+        <button class="btn" data-tpl-close>取消</button>
+        <button class="btn primary" id="tpl-modal-use">使用此模板</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 需求详情抽屉 ==================== -->
+<div class="req-drawer" id="req-drawer" hidden>
+  <div class="req-drawer-backdrop" data-req-close></div>
+  <aside class="req-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="req-drawer-title">
+      <div class="req-drawer-resizer" id="req-drawer-resizer" title="拖拽调整宽度"></div>
+    <div class="req-drawer-head" id="req-drawer-head"></div>
+    <div class="req-drawer-body" id="req-drawer-body"></div>
+    <div class="req-drawer-foot" id="req-drawer-foot"></div>
+  </aside>
+</div>
+
+<!-- ==================== 新建需求弹窗 ==================== -->
+<div class="req-modal" id="req-new-modal" hidden>
+  <div class="req-modal-backdrop" data-req-modal-close></div>
+  <div class="req-modal-panel" role="dialog" aria-modal="true" aria-labelledby="req-new-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="req-new-title">新建需求</h2>
+        <span class="hint">创建后进入「待澄清」，可继续用 AI 补全验收标准</span>
+      </div>
+      <button class="icon-btn" data-req-modal-close aria-label="关闭新建需求">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="form-row">
+        <label>需求标题 <span class="hint">必填</span></label>
+        <input id="req-new-name" class="input" style="max-width:none;width:100%" placeholder="例如：客户导入支持自定义字段映射">
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>所属项目</label>
+          <select id="req-new-project" class="select" style="min-width:0">
+            <option>企业级 CRM 重构</option>
+            <option>智能客服工单系统</option>
+            <option>移动端电商小程序</option>
+            <option>数据中台报表</option>
+            <option>内部 OA 审批流</option>
+            <option>营销活动页生成器</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>优先级</label>
+          <select id="req-new-priority" class="select" style="min-width:0">
+            <option>P0</option><option selected>P1</option><option>P2</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>负责人</label>
+          <select id="req-new-owner" class="select" style="min-width:0">
+            <option>张明</option><option>李娜</option><option>陈涛</option>
+            <option>周敏</option><option>王磊</option><option>赵磊</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>来源</label>
+          <select id="req-new-source" class="select" style="min-width:0">
+            <option>客户反馈</option><option>运营提出</option><option>需求评审</option>
+            <option>内部提出</option><option>技术债</option><option>安全审计</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>需求描述 <span class="hint">可选</span></label>
+        <textarea id="req-new-desc" class="textarea" placeholder="一句话说明目标、范围与验收期望"></textarea>
+      </div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint">默认负责人为所选成员 · 创建后可继续流转</span>
+      <div class="actions">
+        <button class="btn" data-req-modal-close>取消</button>
+        <button class="btn primary" id="req-new-create">创建需求</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 原型标注弹窗 ==================== -->
+<div class="req-modal" id="proto-ann-modal" hidden>
+  <div class="req-modal-backdrop" data-ann-close></div>
+  <div class="req-modal-panel" style="width:min(520px,100%)" role="dialog" aria-modal="true" aria-labelledby="proto-ann-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="proto-ann-title">添加原型标注</h2>
+        <span class="hint">标注用于补充需求细节，不会写入 HTML 文件</span>
+      </div>
+      <button class="icon-btn" data-ann-close aria-label="关闭标注">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="form-row">
+        <label>关联需求</label>
+        <select id="ann-req" class="select" style="min-width:0"></select>
+      </div>
+      <div class="form-row">
+        <label>标注说明 <span class="hint">必填</span></label>
+        <textarea id="ann-note" class="textarea" placeholder="补充这个位置的交互、字段、异常或验收说明…"></textarea>
+      </div>
+      <div class="ann-pos" id="ann-pos">位置：—</div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint">保存后会出现在原型右侧与对应需求详情中</span>
+      <div class="actions">
+        <button class="btn" data-ann-close>取消</button>
+        <button class="btn primary" id="ann-save">保存标注</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 开发任务确认弹窗 ==================== -->
+<div class="req-modal" id="task-confirm-modal" hidden>
+  <div class="req-modal-backdrop" data-task-close></div>
+  <div class="req-modal-panel task-modal-panel" role="dialog" aria-modal="true" aria-labelledby="task-confirm-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="task-confirm-title">确认开发任务</h2>
+        <span class="hint" id="task-confirm-sub">AI 根据需求与原型变更生成，可调整负责人后派发</span>
+      </div>
+      <button class="icon-btn" data-task-close aria-label="关闭任务确认">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="task-draft-tip" id="task-draft-tip"></div>
+      <div class="task-draft-list" id="task-draft-list"></div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint" id="task-draft-count">已选 0 个任务</span>
+      <div class="actions">
+        <button class="btn" data-task-close>取消</button>
+        <button class="btn primary" id="task-confirm-btn">确认派发</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="copilot-fab" id="copilot-fab" aria-expanded="false" aria-controls="copilot-panel">
+  <span class="spark">✦</span> Copilot
+</button>
+<aside class="copilot-panel" id="copilot-panel" aria-label="工厂 Copilot">
+  <div class="copilot-head">
+    <div class="copilot-head-main">
+      <div class="copilot-title">✦ Copilot</div>
+      <div class="copilot-context" id="copilot-context">页面操作助手</div>
+    </div>
+    <div class="copilot-head-actions">
+      <button class="icon-btn" id="copilot-close" aria-label="收起 Copilot">✕</button>
+    </div>
+  </div>
+  <div class="copilot-resizer" id="copilot-resizer" title="拖拽调整大小"></div>
+  <div class="copilot-body" id="copilot-body"></div>
+  <div class="copilot-input">
+    <input id="copilot-input" type="text" placeholder="问一句，或输入 / 查看命令" autocomplete="off">
+    <button class="btn primary" id="copilot-send">发送</button>
+  </div>
+</aside>
+<div class="annot">低保真 · Mock 数据</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+<div id="__stubs" hidden>
+  <span id="view-pipelines" hidden></span>
+  <span id="ai-chat-scroll" hidden></span>
+  <span id="ai-input" hidden></span>
+  <span id="ai-workspace" hidden></span>
+  <span id="create-project" hidden></span>
+  <span id="detail-copilot" hidden></span>
+  <span id="detail-eta" hidden></span>
+  <span id="detail-name" hidden></span>
+  <span id="detail-owner" hidden></span>
+  <span id="detail-progress-fill" hidden></span>
+  <span id="detail-progress-note" hidden></span>
+  <span id="detail-progress-text" hidden></span>
+  <span id="detail-risk" hidden></span>
+  <span id="detail-stage" hidden></span>
+  <span id="detail-type" hidden></span>
+  <span id="diff-title" hidden></span>
+  <span id="kpi-clarify-delta" hidden></span>
+  <span id="new-again" hidden></span>
+  <span id="new-desc" hidden></span>
+  <span id="new-form-card" hidden></span>
+  <span id="new-modules" hidden></span>
+  <span id="new-modules-hint" hidden></span>
+  <span id="new-modules-row" hidden></span>
+  <span id="new-name" hidden></span>
+  <span id="new-page-sub" hidden></span>
+  <span id="new-page-title" hidden></span>
+  <span id="new-quick" hidden></span>
+  <span id="new-quick-btn" hidden></span>
+  <span id="new-success" hidden></span>
+  <span id="new-success-title" hidden></span>
+  <span id="new-tpl-aside" hidden></span>
+  <span id="new-tpl-aside-list" hidden></span>
+  <span id="new-tpl-icon" hidden></span>
+  <span id="new-tpl-link" hidden></span>
+  <span id="new-tpl-meta" hidden></span>
+  <span id="new-tpl-name" hidden></span>
+  <span id="new-tpl-preview" hidden></span>
+  <span id="new-tpl-source" hidden></span>
+  <span id="new-type" hidden></span>
+  <span id="ov-progress" hidden></span>
+  <span id="ph-desc" hidden></span>
+  <span id="ph-title" hidden></span>
+  <span id="proj-more-btn" hidden></span>
+  <span id="proj-more-menu" hidden></span>
+  <span id="proj-more-proto-ver" hidden></span>
+  <span id="proto-ann-count" hidden></span>
+  <span id="proto-ann-list" hidden></span>
+  <span id="proto-ann-page" hidden></span>
+  <span id="proto-ann-pop" hidden></span>
+  <span id="proto-annotate-btn" hidden></span>
+  <span id="proto-annotate-exit" hidden></span>
+  <span id="proto-annotate-hint" hidden></span>
+  <span id="proto-annotate-label" hidden></span>
+  <span id="proto-back-link" hidden></span>
+  <span id="proto-canvas" hidden></span>
+  <span id="proto-capture" hidden></span>
+  <span id="proto-empty" hidden></span>
+  <span id="proto-footnote" hidden></span>
+  <span id="proto-frame" hidden></span>
+  <span id="proto-main" hidden></span>
+  <span id="proto-open-tab" hidden></span>
+  <span id="proto-page-pill" hidden></span>
+  <span id="proto-page-select" hidden></span>
+  <span id="proto-pins" hidden></span>
+  <span id="proto-pr-banner" hidden></span>
+  <span id="proto-pr-body" hidden></span>
+  <span id="proto-pr-hint" hidden></span>
+  <span id="proto-preview-version" hidden></span>
+  <span id="proto-stage" hidden></span>
+  <span id="proto-sub" hidden></span>
+  <span id="proto-title-version" hidden></span>
+  <span id="proto-url" hidden></span>
+  <span id="proto-ver-list" hidden></span>
+  <span id="proto-version-count" hidden></span>
+  <span id="proto-zoom-fit" hidden></span>
+  <span id="proto-zoom-in" hidden></span>
+  <span id="proto-zoom-level" hidden></span>
+  <span id="proto-zoom-out" hidden></span>
+  <span id="req-batch" hidden></span>
+  <span id="req-batch-apply" hidden></span>
+  <span id="req-batch-clear" hidden></span>
+  <span id="req-batch-status" hidden></span>
+  <span id="req-check-all" hidden></span>
+  <span id="req-clarify-count" hidden></span>
+  <span id="req-filter-owner" hidden></span>
+  <span id="req-filter-priority" hidden></span>
+  <span id="req-filter-project" hidden></span>
+  <span id="req-filter-reset" hidden></span>
+  <span id="req-kpi-doing" hidden></span>
+  <span id="req-kpi-review" hidden></span>
+  <span id="req-kpi-total" hidden></span>
+  <span id="req-kpi-wait" hidden></span>
+  <span id="req-new-btn" hidden></span>
+  <span id="req-open-ai" hidden></span>
+  <span id="req-pool-tbody" hidden></span>
+  <span id="req-result-count" hidden></span>
+  <span id="req-search" hidden></span>
+  <span id="req-selected-count" hidden></span>
+  <span id="req-sort" hidden></span>
+  <span id="req-sort-note" hidden></span>
+  <span id="req-sub-review" hidden></span>
+  <span id="req-sub-total" hidden></span>
+  <span id="req-sub-wait" hidden></span>
+  <span id="req-tbody" hidden></span>
+  <span id="req-total" hidden></span>
+  <span id="risk-count" hidden></span>
+  <span id="risk-r103" hidden></span>
+  <span id="success-desc" hidden></span>
+  <span id="success-name" hidden></span>
+  <span id="success-open" hidden></span>
+  <span id="success-stage" hidden></span>
+  <span id="success-summary" hidden></span>
+  <span id="todo-filter-project" hidden></span>
+  <span id="todo-filter-reset" hidden></span>
+  <span id="todo-result-count" hidden></span>
+  <span id="todo-search" hidden></span>
+  <span id="todo-sort" hidden></span>
+  <span id="todo-sub-alert" hidden></span>
+  <span id="todo-sub-review" hidden></span>
+  <span id="todo-sub-total" hidden></span>
+  <span id="todo-tbody" hidden></span>
+  <span id="view-ai" hidden></span>
+  <span id="view-dashboard" hidden></span>
+  <span id="view-new" hidden></span>
+  <span id="view-placeholder" hidden></span>
+  <span id="view-project" hidden></span>
+  <span id="view-prototype" hidden></span>
+  <span id="view-requirements" hidden></span>
+  <span id="view-todos" hidden></span>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

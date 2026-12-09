@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目详情 · AI 软件工厂（原型图）</title>
+<link rel="stylesheet" href="common.css">
+<script>
+  window.PROTOTYPE_SPLIT = true;
+  // 该页面固定打开对应模块，方便作为独立原型页查看
+  if (!location.hash || location.hash === '#/') location.hash = '#/project/1';
+</script>
+</head>
+<body data-role="lead">
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+    <rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24">
+    <circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+    <path d="M7.5 6h9M5 8.5v3a2 2 0 0 0 2 2h5M19 8.5v3a2 2 0 0 1-2 2h-5"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24">
+    <rect x="4" y="8" width="16" height="11" rx="2.5"/>
+    <path d="M12 8V4M8 13h.01M16 13h.01M9 19v2M15 19v2"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
+  </symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24">
+    <path d="M12 3c3 1.5 5 4.6 5 8l-5 5-5-5c0-3.4 2-6.5 5-8z"/><circle cx="12" cy="9" r="1.6"/>
+    <path d="M7.5 15.5 5 21l5.5-2.5M16.5 15.5 19 21l-5.5-2.5"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5V13M21 8.5V16l-9 4.5"/>
+  </symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 19.5V4.5M9 7h7M9 11h5"/>
+  </symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>
+    <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div class="brand-text"><strong>软件工厂</strong><span>SoftFactory</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">总览</div>
+      <a href="#/dashboard" data-nav="dashboard"><svg><use href="#i-grid"/></svg>工作台</a>
+      <div class="nav-label">研发</div>
+      <a href="#/projects" data-nav="projects"><svg><use href="#i-folder"/></svg>项目</a>
+      <a href="#/requirements" data-nav="requirements"><svg><use href="#i-list"/></svg>任务</a>
+      <a href="#/pipelines" data-nav="pipelines"><svg><use href="#i-flow"/></svg>流水线<span class="badge">2</span></a>
+      <a href="#/releases" data-nav="releases"><svg><use href="#i-rocket"/></svg>发布与环境</a>
+      <div class="nav-label">资产</div>
+      <a href="#/artifacts" data-nav="artifacts"><svg><use href="#i-box"/></svg>产物中心</a>
+      <a href="#/knowledge" data-nav="knowledge"><svg><use href="#i-book"/></svg>知识库</a>
+      <div class="nav-label">智能与分析</div>
+      <a href="#/ai" data-nav="ai"><svg><use href="#i-spark"/></svg>AI 工作台<span class="badge new">NEW</span></a>
+      <a href="#/agents" data-nav="agents"><svg><use href="#i-bot"/></svg>智能体</a>
+      <a href="#/metrics" data-nav="metrics"><svg><use href="#i-chart"/></svg>度量分析</a>
+      <div class="nav-label">设置</div>
+      <a href="#/settings" data-nav="settings"><svg><use href="#i-gear"/></svg>设置</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div>本月 AI 额度</div>
+      <div class="quota-bar"><i></i></div>
+      <div class="q-row"><span>6.2 万 tokens</span><span>62%</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">AI 软件工厂 / <b id="crumb">工作台</b></div>
+      <div class="search">
+        <svg><use href="#i-search"/></svg>
+        <span>搜索项目 / 任务 / Agent</span>
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="top-actions">
+        <div class="role-switch" role="group" aria-label="角色切换">
+          <button class="active" data-role="lead" title="研发负责人视角">负责人</button>
+          <button data-role="dev" title="开发者视角">开发者</button>
+          <button data-role="pm" title="产品经理视角">产品</button>
+        </div>
+        <button class="icon-btn" title="通知" aria-label="通知">
+          <svg><use href="#i-bell"/></svg><span class="dot"></span>
+        </button>
+        <div class="avatar" title="张明（演示账号）">张</div>
+      </div>
+    </header>
+
+    <main class="view">
+      <section id="view-project">
+        <div class="proj-head">
+          <div>
+            <div class="proj-title-row">
+              <a class="proj-back" href="#/projects" title="返回全部项目" aria-label="返回全部项目">
+                <svg><use href="#i-back"/></svg>
+              </a>
+              <h1 id="detail-name">企业级 CRM 重构</h1>
+              <select class="select" id="proj-ver-select" aria-label="全局版本筛选" title="全局版本筛选">
+                <option value="v1.1">v1.1 · 已上线</option>
+                <option value="v1.2" selected>v1.2 · 当前版本</option>
+                <option value="v1.3">v1.3 · 规划中</option>
+              </select>
+              <span class="pill ok" id="detail-risk"><i></i>正常</span>
+              <span class="pill info"><i></i><span id="detail-stage">AI 编码中</span></span>
+            </div>
+            <div class="proj-head-meta">
+              <span>类型 <b id="detail-type">Web 应用</b></span>
+              <span>负责人 <b id="detail-owner">张明</b></span>
+              <span>预计上线 <b id="detail-eta">12/20</b></span>
+              <span>更新于 8 分钟前</span>
+            </div>
+          </div>
+          <div class="proj-head-actions">
+            <div class="more-wrap">
+              <button class="btn" id="proj-more-btn" aria-expanded="false" aria-haspopup="menu">更多</button>
+              <div class="more-menu" id="proj-more-menu" hidden role="menu">
+                <button role="menuitem" id="proj-more-proto">
+                  原型图
+                  <span class="hint" id="proj-more-proto-ver">v1.2</span>
+                </button>
+                <div class="sep"></div>
+                <button role="menuitem" data-toast="低保真原型：项目设置将在后续展开">项目设置</button>
+                <button role="menuitem" data-toast="低保真原型：归档功能将在后续接入">归档项目</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-progress">
+          <div class="progress big">
+            <div class="track"><i id="detail-progress-fill" style="width:68%"></i></div>
+            <span id="detail-progress-text">68%</span>
+          </div>
+          <span class="hint" id="detail-progress-note">整体 AI 进度 · 5 个 Agent 协作中</span>
+        </div>
+
+        <div class="detail-tabs" role="tablist" aria-label="项目详情页签">
+          <button class="active" data-dtab="overview">概览</button>
+          <button data-dtab="requirements">需求</button>
+          <button data-dtab="tasks">任务看板</button>
+          <button data-dtab="bugs">Bug 工单</button>
+          <button data-dtab="pipeline">流水线</button>
+          <button data-dtab="tests">测试报告</button>
+          <button data-dtab="artifacts">产物</button>
+          <button data-dtab="releases">发布记录</button>
+          <button data-dtab="docs">文档与风险</button>
+          <button data-dtab="members">成员</button>
+        </div>
+
+        <!-- 概览 -->
+        <div class="dtab-pane" id="dtab-overview">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">整体进度</div>
+              <div class="value" id="ov-progress">68%</div>
+              <div class="delta up">按计划推进</div>
+            </div>
+            <div class="kpi">
+              <div class="label">需求完成</div>
+              <div class="value">12 / 18</div>
+              <div class="delta" id="kpi-clarify-delta">3 个待澄清</div>
+            </div>
+            <div class="kpi">
+              <div class="label">未关闭缺陷</div>
+              <div class="value">1</div>
+              <div class="delta warn">P1 · 权限模块</div>
+            </div>
+            <div class="kpi">
+              <div class="label">AI 代码采纳率</div>
+              <div class="value">71%</div>
+              <div class="delta up">较上周 +5%</div>
+            </div>
+          </div>
+
+          <div class="grid-2 top">
+            <div class="card">
+              <div class="card-head">
+                <h3>阶段进度</h3>
+                <span class="hint">按任务统计 · 跟随顶部版本筛选</span>
+              </div>
+              <div id="stage-ver-panes">
+                <div class="stage-ver-pane" data-proj-ver-pane="v1.1" hidden>
+                  <div class="stage-sum">
+                    <span>v1.1 · 已上线 · 总任务 <b>25</b> · 已完成 <b>25</b> · 进行中 <b>0</b></span>
+                    <div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="table-left-last">
+                      <thead>
+                        <tr><th>阶段</th><th>任务完成</th><th>进度</th><th>进行中</th><th>状态</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td><b>需求分析</b></td><td>6 / 6</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                        <tr><td><b>方案设计</b></td><td>4 / 4</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                        <tr><td><b>AI 编码</b></td><td>9 / 9</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                        <tr><td><b>测试</b></td><td>4 / 4</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                        <tr><td><b>发布上线</b></td><td>2 / 2</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="stage-ver-pane" data-proj-ver-pane="v1.2">
+                  <div class="stage-sum">
+                    <span>v1.2 · 当前版本 · 总任务 <b>18</b> · 已完成 <b>12</b> · 进行中 <b>3</b></span>
+                    <div class="progress"><div class="track"><i style="width:67%"></i></div><span>67%</span></div>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="table-left-last">
+                      <thead>
+                        <tr><th>阶段</th><th>任务完成</th><th>进度</th><th>进行中</th><th>状态</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td><b>需求分析</b></td><td>4 / 4</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                        <tr><td><b>方案设计</b></td><td>3 / 3</td><td><div class="progress"><div class="track"><i style="width:100%"></i></div><span>100%</span></div></td><td>0</td><td><span class="pill ok"><i></i>已完成</span></td></tr>
+                        <tr><td><b>AI 编码</b></td><td>5 / 8</td><td><div class="progress"><div class="track"><i style="width:63%"></i></div><span>63%</span></div></td><td>3</td><td><span class="pill info"><i></i>进行中</span></td></tr>
+                        <tr><td><b>测试</b></td><td>0 / 2</td><td><div class="progress"><div class="track"><i style="width:0"></i></div><span>0%</span></div></td><td>0</td><td><span class="pill"><i></i>待开始</span></td></tr>
+                        <tr><td><b>发布上线</b></td><td>0 / 1</td><td><div class="progress"><div class="track"><i style="width:0"></i></div><span>0%</span></div></td><td>0</td><td><span class="pill"><i></i>待开始</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="stage-ver-pane" data-proj-ver-pane="v1.3" hidden>
+                  <div class="stage-sum">
+                    <span>v1.3 · 规划中 · 总任务 <b>22</b> · 已完成 <b>2</b> · 进行中 <b>4</b></span>
+                    <div class="progress"><div class="track"><i style="width:9%"></i></div><span>9%</span></div>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="table-left-last">
+                      <thead>
+                        <tr><th>阶段</th><th>任务完成</th><th>进度</th><th>进行中</th><th>状态</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td><b>需求分析</b></td><td>2 / 6</td><td><div class="progress"><div class="track"><i style="width:33%"></i></div><span>33%</span></div></td><td>4</td><td><span class="pill info"><i></i>进行中</span></td></tr>
+                        <tr><td><b>方案设计</b></td><td>0 / 4</td><td><div class="progress"><div class="track"><i style="width:0"></i></div><span>0%</span></div></td><td>0</td><td><span class="pill"><i></i>待开始</span></td></tr>
+                        <tr><td><b>AI 编码</b></td><td>0 / 8</td><td><div class="progress"><div class="track"><i style="width:0"></i></div><span>0%</span></div></td><td>0</td><td><span class="pill"><i></i>待开始</span></td></tr>
+                        <tr><td><b>测试</b></td><td>0 / 3</td><td><div class="progress"><div class="track"><i style="width:0"></i></div><span>0%</span></div></td><td>0</td><td><span class="pill"><i></i>待开始</span></td></tr>
+                        <tr><td><b>发布上线</b></td><td>0 / 1</td><td><div class="progress"><div class="track"><i style="width:0"></i></div><span>0%</span></div></td><td>0</td><td><span class="pill"><i></i>待开始</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="card">
+                <div class="card-head"><h3>风险与阻塞</h3><span class="hint" id="risk-count">2 项</span></div>
+                <div class="card-body">
+                  <div class="risk-row">
+                    <span class="sev warn"></span>
+                    <div class="risk-main"><div class="t">权限模块 3 个测试用例失败</div><div class="m">待后端 Agent 修复 · 今天</div></div>
+                  </div>
+                  <div class="risk-row" id="risk-r103">
+                    <span class="sev warn"></span>
+                    <div class="risk-main"><div class="t">R-103 合同提醒规则待澄清</div><div class="m">阻塞 1 个开发任务 · 李娜</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>最近动态</h3><span class="hint">今天</span></div>
+                <div class="card-body">
+                  <div class="activity">
+                    <div class="activity-row"><span class="who">后端 Agent</span><span class="what">提交了 PR !231 用户模块接口</span><span class="when">12 分钟前</span></div>
+                    <div class="activity-row"><span class="who">张明</span><span class="what">审核通过 R-101 客户列表自定义列</span><span class="when">32 分钟前</span></div>
+                    <div class="activity-row"><span class="who">流水线</span><span class="what">#142 运行成功</span><span class="when">1 小时前</span></div>
+                    <div class="activity-row"><span class="who">李娜</span><span class="what">新增需求 R-103 合同到期提醒</span><span class="when">2 小时前</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 需求 -->
+        <div class="dtab-pane" id="dtab-requirements" hidden>
+          <div class="card req-list-card">
+            <div class="card-head">
+              <h3>需求列表</h3>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="hint">版本 <b data-proj-ver-label>v1.2</b></span>
+                <span class="hint">展示 <span id="req-total">8</span> / 18 条 · <b id="req-clarify-count" style="color:var(--warn)">3</b> 条待澄清</span>
+                <button class="btn sm primary" id="proj-req-new-btn">+ 新建需求</button>
+              </div>
+            </div>
+            <div style="padding:10px 16px 0">
+              <div class="req-toolbar" role="tablist" aria-label="需求筛选">
+                <button class="req-filter active" data-req-filter="all">全部 <span class="count">8</span></button>
+                <button class="req-filter" data-req-filter="clarify">待澄清 <span class="count">3</span></button>
+                <button class="req-filter" data-req-filter="active">进行中 <span class="count">3</span></button>
+                <button class="req-filter" data-req-filter="done">已完成 <span class="count">2</span></button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>编号</th><th>需求</th><th>优先级</th><th>状态</th><th>负责人</th><th>验收</th><th>操作</th></tr>
+                </thead>
+                <tbody id="req-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任务看板 -->
+        <div class="dtab-pane" id="dtab-tasks" hidden>
+          <div class="proj-toolbar tsk-toolbar">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <div class="seg-tabs" role="tablist" aria-label="任务视图">
+                <button class="active" data-taskview="board">看板</button>
+                <button data-taskview="list">列表</button>
+              </div>
+              <span class="hint">版本 <b data-proj-ver-label>v1.2</b></span>
+            </div>
+            <div class="tsk-filters">
+              <input id="tsk-search" class="input" type="search" placeholder="搜索任务 / 负责人 / 需求编号" aria-label="搜索任务">
+              <select id="tsk-priority" class="select" aria-label="优先级筛选">
+                <option value="">全部优先级</option>
+                <option value="P0">P0</option>
+                <option value="P1">P1</option>
+                <option value="P2">P2</option>
+              </select>
+              <select id="tsk-owner" class="select" aria-label="负责人筛选">
+                <option value="">全部负责人</option>
+                <option value="张明">张明</option>
+                <option value="李娜">李娜</option>
+                <option value="陈涛">陈涛</option>
+                <option value="周敏">周敏</option>
+                <option value="王磊">王磊</option>
+                <option value="赵磊">赵磊</option>
+                <option value="agent">AI Agent</option>
+              </select>
+              <button class="btn sm" id="tsk-reset">重置</button>
+              <span class="hint" id="tsk-result">共 120 条</span>
+              <button class="btn primary sm" id="tsk-new-btn">+ 新建任务</button>
+            </div>
+          </div>
+
+          <div class="task-board tsk-board">
+            <div class="kanban" id="tsk-kanban" data-board-mode="large"></div>
+          </div>
+
+          <div class="task-list" hidden>
+            <div class="card">
+              <div class="table-wrap scroll tsk-table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>任务</th><th>状态</th><th>负责人</th><th>优先级</th><th>关联需求</th><th>更新时间</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="tsk-list-body"></tbody>
+                </table>
+              </div>
+              <div class="tsk-pager">
+                <span id="tsk-page-info">第 1 / 6 页 · 共 120 条</span>
+                <div class="tsk-page-btns">
+                  <button class="btn sm" id="tsk-prev">上一页</button>
+                  <button class="btn sm" id="tsk-next">下一页</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bug 工单 -->
+        <div class="dtab-pane" id="dtab-bugs" hidden>
+          <div class="card">
+            <div class="card-head">
+              <h3>Bug 工单</h3>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="hint" id="bug-count">共 5 个 · 点击行或「查看详情」</span>
+                <button class="btn sm primary" id="bug-new-btn">+ 新建 Bug</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>编号</th><th>标题</th><th>优先级</th><th>模块</th><th>负责人</th><th>状态</th><th>更新时间</th><th>关联任务</th><th>操作</th></tr>
+                </thead>
+                <tbody id="bug-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 流水线 -->
+        <div class="dtab-pane" id="dtab-pipeline" hidden>
+          <div class="ppl-board-head">
+            <div>
+              <h3 class="ppl-board-title">流水线指标看板</h3>
+              <p class="ppl-board-sub" id="ppl-period-note">企业级 CRM 重构 · 近 7 天 · 更新于 2 分钟前</p>
+            </div>
+            <div class="ppl-range" role="tablist" aria-label="指标统计周期">
+              <button class="active" data-pl-range="7" role="tab" aria-selected="true">近 7 天</button>
+              <button data-pl-range="30" role="tab" aria-selected="false">近 30 天</button>
+            </div>
+          </div>
+
+          <div class="ppl-kpi-grid" id="ppl-kpi-grid"></div>
+
+          <div class="ppl-chart-grid">
+            <div class="card">
+              <div class="card-head">
+                <h3>运行趋势</h3>
+                <div class="ppl-head-chips" id="ppl-trend-summary"></div>
+              </div>
+              <div class="ppl-trend-body">
+                <div class="ppl-trend" id="ppl-trend"></div>
+                <div class="ppl-trend-foot">
+                  <div class="ppl-legend">
+                    <span><i class="ok"></i>成功</span><span><i class="fail"></i>失败</span><span><i class="wait"></i>待审核</span>
+                  </div>
+                  <span id="ppl-trend-note">峰值出现在 12/08 · 单日 19 次运行</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>失败原因排行</h3><span class="hint" id="ppl-fail-note">共 13 次失败</span></div>
+              <div class="ppl-fail-list" id="ppl-fail-list"></div>
+              <div class="ppl-insight" id="ppl-insight"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head"><h3>最新运行 #142</h3><span class="hint">main · 4m12s · 8 分钟前</span></div>
+            <div class="card-body">
+              <div class="stage-flow">
+                <span class="stage-chip done">✓ 拉取代码</span><span class="stage-arrow">→</span>
+                <span class="stage-chip done">✓ 安装依赖</span><span class="stage-arrow">→</span>
+                <span class="stage-chip done">✓ 单元测试</span><span class="stage-arrow">→</span>
+                <span class="stage-chip done">✓ 构建</span><span class="stage-arrow">→</span>
+                <span class="stage-chip done">✓ 代码扫描</span><span class="stage-arrow">→</span>
+                <span class="stage-chip done">✓ 部署预发</span>
+              </div>
+              <div class="hint" style="margin-top:8px">触发者：后端工程师 Agent · 变更 6 个文件 · 覆盖率 86%</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>运行记录</h3><a href="#/pipelines" style="font-size:12px">全部流水线 →</a></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>运行</th><th>分支</th><th>结果</th><th>耗时</th><th>触发者</th><th>时间</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>#142</td><td>main</td><td><span class="pill ok"><i></i>成功</span></td><td>4m12s</td><td>后端工程师 Agent</td><td>8 分钟前</td><td><a class="btn sm" href="#/pipelines/142">查看日志</a></td></tr>
+                  <tr><td>#141</td><td>feat/customer</td><td><span class="pill ok"><i></i>成功</span></td><td>4m02s</td><td>前端工程师 Agent</td><td>1 小时前</td><td><a class="btn sm" href="#/pipelines/141">查看日志</a></td></tr>
+                  <tr><td>#140</td><td>feat/permission</td><td><span class="pill bad"><i></i>失败</span></td><td>2m31s</td><td>后端工程师 Agent</td><td>2 小时前</td><td><button class="btn sm" data-toast="低保真原型：流水线重跑将在第 ④ 页展示">重跑</button></td></tr>
+                  <tr><td>#139</td><td>feat/login</td><td><span class="pill warn"><i></i>待审核</span></td><td>3m45s</td><td>前端工程师 Agent</td><td>昨天</td><td><a class="btn sm" href="#/pipelines/139">查看日志</a></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 测试报告 -->
+        <div class="dtab-pane" id="dtab-tests" hidden>
+          <div class="ppl-board-head">
+            <div>
+              <h3 class="ppl-board-title">质量与测试看板</h3>
+              <p class="ppl-board-sub" id="qlt-period-note">企业级 CRM 重构 · 近 7 天 · 基于 38 次测试运行</p>
+            </div>
+            <div class="ppl-range" role="tablist" aria-label="测试指标统计周期">
+              <button class="active" data-qt-range="7" role="tab" aria-selected="true">近 7 天</button>
+              <button data-qt-range="30" role="tab" aria-selected="false">近 30 天</button>
+            </div>
+          </div>
+
+          <div class="ppl-kpi-grid" id="qlt-kpi-grid"></div>
+
+          <div class="qlt-chart-grid">
+            <div class="card">
+              <div class="card-head">
+                <h3>质量趋势</h3>
+                <div class="ppl-head-chips" id="qlt-trend-chips"></div>
+              </div>
+              <div class="qlt-trend-body">
+                <div id="qlt-chart"></div>
+                <div class="qlt-legend">
+                  <span><i class="pass"></i>用例通过率</span>
+                  <span><i class="cov"></i>代码覆盖率</span>
+                  <span><i class="thr"></i>覆盖率阈值 80%</span>
+                  <em id="qlt-trend-note">近 7 天 · 通过率稳定在 93%–97%</em>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>质量门禁</h3><span class="hint">基于最新运行 #142</span></div>
+              <div class="qlt-gate-list" id="qlt-gate-list"></div>
+              <div class="qlt-gate-summary" id="qlt-gate-summary"></div>
+            </div>
+          </div>
+
+          <div class="qlt-grid-3">
+            <div class="card">
+              <div class="card-head"><h3>失败用例与根因</h3><span class="hint" id="qlt-fail-note">本周期 51 条失败</span></div>
+              <div class="ppl-fail-list" id="qlt-fail-list"></div>
+              <div class="qlt-case-block">
+                <div class="qlt-sub-title">Top 失败用例</div>
+                <div class="qlt-case-list" id="qlt-case-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>缺陷生命周期</h3><span class="hint" id="qlt-life-note">本周期</span></div>
+              <div class="qlt-life-body">
+                <div class="qlt-life-stats" id="qlt-life-stats"></div>
+                <div class="qlt-sev-row" id="qlt-sev-row"></div>
+                <div class="qlt-life-meta" id="qlt-life-meta"></div>
+                <div class="qlt-mini-bars" id="qlt-life-bars"></div>
+                <div class="qlt-mini-legend"><span><i class="new"></i>新增</span><span><i class="closed"></i>关闭</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>新增 Bug 工单</h3><span class="hint" id="qlt-bug-note">本周期 9 个</span></div>
+              <div class="qlt-bug-list" id="qlt-bug-list"></div>
+            </div>
+          </div>
+
+          <div class="grid-2 top">
+            <div class="card">
+              <div class="card-head"><h3>测试套件</h3><span class="hint">本周</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>模块</th><th>用例</th><th>通过</th><th>覆盖率</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td><div class="proj-name">用户模块</div></td><td>44</td><td>42</td><td>86%</td><td><span class="pill ok"><i></i>通过</span></td></tr>
+                    <tr><td><div class="proj-name">订单模块</div></td><td>38</td><td>38</td><td>82%</td><td><span class="pill ok"><i></i>通过</span></td></tr>
+                    <tr><td><div class="proj-name">权限模块</div></td><td>24</td><td>21</td><td>71%</td><td><span class="pill bad"><i></i>有失败</span></td></tr>
+                    <tr><td><div class="proj-name">支付回调</div></td><td>16</td><td>16</td><td>91%</td><td><span class="pill ok"><i></i>通过</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>缺陷</h3><span class="hint">4 个未关闭</span></div>
+              <div class="card-body">
+                <div class="risk-row">
+                  <span class="sev bad"></span>
+                  <div class="risk-main"><div class="t">权限模块 3 个用例失败</div><div class="m">P1 · 后端工程师 Agent · 今天</div></div>
+                </div>
+                <div class="risk-row">
+                  <span class="sev warn"></span>
+                  <div class="risk-main"><div class="t">覆盖率 71%，低于 80% 阈值</div><div class="m">P2 · 测试工程师 Agent · 今天</div></div>
+                </div>
+                <div class="risk-row">
+                  <span class="sev warn"></span>
+                  <div class="risk-main"><div class="t">客户列表慢查询告警</div><div class="m">P2 · 后端工程师 Agent · 昨天</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 产物 -->
+        <div class="dtab-pane" id="dtab-artifacts" hidden>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head"><h3>项目产物</h3><span class="hint">6 个产物 · 2 个待验收 · <a href="#/artifacts">进入产物中心 →</a></span></div>
+          </div>
+          <div class="artifact-grid">
+            <div class="artifact-card">
+              <div class="a-head"><div class="tpl-icon" style="width:26px;height:26px">UI</div><h4>客户列表页</h4><span class="pill warn"><i></i>待验收</span></div>
+              <div class="m">页面 · v1.3 · 前端工程师 Agent</div>
+              <div class="m">更新于 12 分钟前</div>
+              <div class="a-foot"><span class="mini-tag">v1.3 对比 v1.2</span><a class="btn sm" href="#/artifacts/ART-301">验收</a></div>
+            </div>
+            <div class="artifact-card">
+              <div class="a-head"><div class="tpl-icon" style="width:26px;height:26px">API</div><h4>用户模块 API</h4><span class="pill ok"><i></i>已验收</span></div>
+              <div class="m">接口文档 · v2.1 · 后端工程师 Agent</div>
+              <div class="m">更新于 1 小时前</div>
+              <div class="a-foot"><span class="mini-tag">12 个接口</span><a class="btn sm" href="#/artifacts/ART-304">查看</a></div>
+            </div>
+            <div class="artifact-card">
+              <div class="a-head"><div class="tpl-icon" style="width:26px;height:26px">UI</div><h4>登录页组件</h4><span class="pill warn"><i></i>待验收</span></div>
+              <div class="m">组件 · v1.0 · 前端工程师 Agent</div>
+              <div class="m">更新于 32 分钟前</div>
+              <div class="a-foot"><span class="mini-tag">3 个状态</span><a class="btn sm" href="#/artifacts/ART-302">验收</a></div>
+            </div>
+            <div class="artifact-card">
+              <div class="a-head"><div class="tpl-icon" style="width:26px;height:26px">DOC</div><h4>部署手册</h4><span class="pill ok"><i></i>已验收</span></div>
+              <div class="m">文档 · v1.2 · 架构师 Agent</div>
+              <div class="m">更新于 12/06</div>
+              <div class="a-foot"><span class="mini-tag">8 个章节</span><a class="btn sm" href="#/artifacts/ART-306">查看</a></div>
+            </div>
+            <div class="artifact-card">
+              <div class="a-head"><div class="tpl-icon" style="width:26px;height:26px">SVC</div><h4>合同导出服务</h4><span class="pill info"><i></i>生成中</span></div>
+              <div class="m">服务 · v0.9 · 后端工程师 Agent</div>
+              <div class="m">预计 10 分钟完成</div>
+              <div class="a-foot"><span class="mini-tag">—</span><a class="btn sm" href="#/artifacts">查看</a></div>
+            </div>
+            <div class="artifact-card">
+              <div class="a-head"><div class="tpl-icon" style="width:26px;height:26px">DATA</div><h4>测试数据集</h4><span class="pill ok"><i></i>已验收</span></div>
+              <div class="m">数据 · v1.0 · 测试工程师 Agent</div>
+              <div class="m">更新于 12/05</div>
+              <div class="a-foot"><span class="mini-tag">2,000 条</span><a class="btn sm" href="#/artifacts/ART-308">查看</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 发布记录 -->
+        <div class="dtab-pane" id="dtab-releases" hidden>
+          <div class="env-grid">
+            <div class="env-card">
+              <div class="e-head"><span>开发环境 dev</span><span class="pill ok"><i></i>运行中</span></div>
+              <div class="e-ver">v1.3</div>
+              <div class="e-meta">最近部署 12/08 10:20 · 后端 Agent</div>
+            </div>
+            <div class="env-card">
+              <div class="e-head"><span>测试环境 test</span><span class="pill ok"><i></i>运行中</span></div>
+              <div class="e-ver">v1.3</div>
+              <div class="e-meta">最近部署 12/08 09:45 · 张明</div>
+            </div>
+            <div class="env-card">
+              <div class="e-head"><span>生产环境 prod</span><span class="pill ok"><i></i>正常</span></div>
+              <div class="e-ver">v1.2</div>
+              <div class="e-meta">最近发布 12/06 18:30 · 李娜</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div>
+                <b style="font-size:12px">v1.3 待发布到生产</b>
+                <div class="hint">需要负责人张明审批 · 变更 6 项 · 包含 1 个数据库迁移</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn sm" data-toast="低保真原型：拒绝发布需填写原因">拒绝</button>
+                <button class="btn sm primary" data-toast="低保真原型：已模拟审批发布 v1.3">审批发布</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>发布记录</h3><a href="#/releases" style="font-size:12px">发布与环境 →</a></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>版本</th><th>环境</th><th>状态</th><th>审批人</th><th>时间</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>v1.3</td><td>test</td><td><span class="pill ok"><i></i>已部署</span></td><td>张明</td><td>12/08 10:20</td><td><button class="btn sm" data-toast="低保真原型：回滚确认将在发布与环境页展示">回滚</button></td></tr>
+                  <tr><td>v1.2</td><td>prod</td><td><span class="pill ok"><i></i>已发布</span></td><td>李娜</td><td>12/06 18:30</td><td><button class="btn sm" data-toast="低保真原型：回滚确认将在发布与环境页展示">回滚</button></td></tr>
+                  <tr><td>v1.2-rc1</td><td>staging</td><td><span class="pill warn"><i></i>已回滚</span></td><td>张明</td><td>12/05 15:10</td><td><button class="btn sm" data-toast="低保真原型：版本详情将在发布与环境页展示">查看</button></td></tr>
+                  <tr><td>v1.1</td><td>prod</td><td><span class="pill ok"><i></i>已发布</span></td><td>王磊</td><td>11/30 09:40</td><td><button class="btn sm" data-toast="低保真原型：回滚确认将在发布与环境页展示">回滚</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文档与风险 -->
+        <div class="dtab-pane" id="dtab-docs" hidden>
+          <div class="grid-2 top">
+            <div class="card">
+              <div class="card-head"><h3>项目文档</h3><span class="hint">4 份 · 已接入知识库</span></div>
+              <div class="card-body">
+                <div class="doc-row"><span class="doc-type">文档</span><span class="doc-name">PRD 产品需求文档 v2.3</span><span class="doc-meta">张明 · 12/06</span></div>
+                <div class="doc-row"><span class="doc-type">文档</span><span class="doc-name">接口文档 v2.1</span><span class="doc-meta">后端 Agent · 12/07</span></div>
+                <div class="doc-row"><span class="doc-type">决策</span><span class="doc-name">架构决策记录 ADR-007</span><span class="doc-meta">架构师 Agent · 12/03</span></div>
+                <div class="doc-row"><span class="doc-type">文档</span><span class="doc-name">部署手册 v1.2</span><span class="doc-meta">运维 · 12/05</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>风险与变更</h3><span class="hint">3 项</span></div>
+              <div class="card-body">
+                <div class="risk-row">
+                  <span class="sev warn"></span>
+                  <div class="risk-main"><div class="t">R-103 新增合同到期提醒规则</div><div class="m">需求变更 · 李娜 · 2 小时前</div></div>
+                </div>
+                <div class="risk-row">
+                  <span class="sev bad"></span>
+                  <div class="risk-main"><div class="t">权限模块测试失败影响发布</div><div class="m">风险 · 后端 Agent · 今天</div></div>
+                </div>
+                <div class="risk-row">
+                  <span class="sev warn"></span>
+                  <div class="risk-main"><div class="t">权限模型 v2 已合入 main</div><div class="m">变更记录 · 张明 · 昨天</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 成员 -->
+        <div class="dtab-pane" id="dtab-members" hidden>
+          <div class="member-toolbar card">
+            <div class="member-stats" id="member-stats">
+              <div><b id="stat-member-total">10</b><span>项目成员 + Agent</span></div>
+              <div><b id="stat-member-online">4</b><span>在线协作</span></div>
+              <div><b id="stat-agent-active">6</b><span>活跃 Agent</span></div>
+              <div><b>3</b><span>待处理权限</span></div>
+            </div>
+            <div class="member-actions">
+              <input id="member-search" class="input" placeholder="搜索成员 / 角色 / 模块" style="max-width:none;width:200px">
+              <select id="member-role-filter" class="select" style="min-width:120px">
+                <option value="">全部角色</option><option>负责人</option><option>产品经理</option><option>后端开发</option>
+                <option>前端开发</option><option>测试工程师</option><option>运维</option><option>数据分析</option><option>设计师</option><option>实习生</option>
+              </select>
+              <button class="btn sm primary" data-member-invite>+ 邀请成员</button>
+            </div>
+          </div>
+
+          <div class="member-layout">
+            <div class="card">
+              <div class="card-head"><h3>项目成员</h3><span class="hint" id="member-count">9 人</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>成员</th><th>角色</th><th>负责模块</th><th>任务负载</th><th>本月工时</th><th>权限范围</th><th>状态</th><th>最近活跃</th><th>操作</th></tr></thead>
+                  <tbody id="member-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>AI Agent</h3><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="agent-count">6 个已接入</span><button class="btn sm" data-agent-add>+ 接入 Agent</button></div></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Agent</th><th>状态</th><th>已完成</th><th>成功率</th><th>当前任务</th><th>操作</th></tr></thead>
+                  <tbody id="agent-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="member-modal" id="member-invite-modal" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <div class="member-modal-panel">
+              <div class="pm-head"><div><h3>邀请成员</h3><p>邀请后可在项目详情中分配角色与模块</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="pm-body">
+                <label>成员邮箱 / 账号<input placeholder="name@company.com"></label>
+                <label>项目角色<select><option>前端开发</option><option>后端开发</option><option>测试工程师</option><option>产品经理</option><option>只读成员</option></select></label>
+                <label>负责模块<input placeholder="例如：客户列表 / 导入"></label>
+                <label>权限模板<select><option>开发协作</option><option>需求协作</option><option>测试质量</option><option>只读</option></select></label>
+              </div>
+              <div class="pm-foot"><span class="hint">邀请链接 7 天有效</span><div><button class="btn" data-member-close>取消</button><button class="btn primary" id="member-invite-confirm">发送邀请</button></div></div>
+            </div>
+          </div>
+
+          <div class="member-drawer" id="member-perm-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>成员权限配置</h3><p>按项目维度授权，不影响全局角色</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="member-perm-body"></div>
+              <div class="pm-foot"><span class="hint">修改仅影响当前项目</span><button class="btn primary" id="member-perm-save">保存权限</button></div>
+            </aside>
+          </div>
+
+          <div class="member-drawer" id="agent-config-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>Agent 配置</h3><p>模型、工具授权与任务分配</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="agent-config-body"></div>
+              <div class="pm-foot"><span class="hint">配置变更后下次任务生效</span><button class="btn primary" id="agent-config-save">保存配置</button></div>
+            </aside>
+          </div>
+
+          <div class="member-drawer" id="member-edit-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>编辑成员</h3><p>调整项目角色、负责模块与协作状态</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="member-edit-body"></div>
+              <div class="pm-foot"><button class="btn" id="member-edit-remove">移出项目</button><div><button class="btn" data-member-close>取消</button><button class="btn primary" id="member-edit-save">保存修改</button></div></div>
+            </aside>
+          </div>
+
+          <div class="member-drawer" id="agent-add-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>接入 Agent</h3><p>从智能体中心接入一个 Agent 到当前项目</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="agent-add-body"></div>
+              <div class="pm-foot"><span class="hint">接入后默认空闲，可在列表中指派任务</span><button class="btn primary" id="agent-add-save">接入 Agent</button></div>
+            </aside>
+          </div>
+
+          <div class="member-drawer" id="agent-task-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>指派任务</h3><p>为 Agent 指定当前任务，或取消已有任务</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="agent-task-body"></div>
+              <div class="pm-foot"><button class="btn" id="agent-unassign">取消当前任务</button><div><button class="btn" data-member-close>取消</button><button class="btn primary" id="agent-task-save">保存指派</button></div></div>
+            </aside>
+          </div>
+
+          <div class="member-drawer" id="member-detail-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>成员详情</h3><p>角色、权限、任务与最近活动</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="member-detail-body"></div>
+              <div class="pm-foot"><span class="hint">数据为 mock · 仅用于原型展示</span><div><button class="btn" data-member-close>关闭</button><button class="btn primary" id="member-detail-edit">编辑资料</button></div></div>
+            </aside>
+          </div>
+
+          <div class="member-drawer" id="agent-detail-drawer" hidden>
+            <div class="member-modal-backdrop" data-member-close></div>
+            <aside class="member-drawer-panel">
+              <div class="pl-head"><div><h3>Agent 详情</h3><p>运行指标、模型工具与任务关联</p></div><button class="icon-btn" data-member-close>✕</button></div>
+              <div class="member-drawer-body" id="agent-detail-body"></div>
+              <div class="pm-foot"><span class="hint">配置变更后下次任务生效</span><div><button class="btn" data-member-close>关闭</button><button class="btn primary" id="agent-detail-config">打开配置</button></div></div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="member-drawer" id="work-item-drawer" hidden>
+          <div class="member-modal-backdrop" data-work-close></div>
+          <aside class="member-drawer-panel">
+            <div class="pl-head">
+              <div><h3 id="work-item-title">新建任务</h3><p id="work-item-sub">填写任务信息并指派负责人</p></div>
+              <button class="icon-btn" data-work-close>✕</button>
+            </div>
+            <div class="member-drawer-body" id="work-item-body"></div>
+            <div class="pm-foot"><span class="hint" id="work-item-hint"></span><div><button class="btn" data-work-close>取消</button><button class="btn primary" id="work-item-save">创建任务</button></div></div>
+          </aside>
+        </div>
+
+        <div class="footnote">项目详情 · 数据为 mock · 10 个 Tab 覆盖需求 → 任务 → Bug 工单 → 流水线 → 测试 → 产物 → 发布</div>
+      </section>
+
+      <!-- ==================== 任务详情 ==================== -->
+      <section id="view-task" hidden>
+        <div id="task-page"></div>
+      </section>
+
+      <!-- ==================== Bug 工单详情 ==================== -->
+      <section id="view-bug" hidden>
+        <div id="bug-page"></div>
+      </section>
+
+      <!-- ==================== 新建需求 / 任务 / Bug ==================== -->
+      <section id="view-create" hidden>
+        <div id="create-page"></div>
+      </section>
+
+      <!-- ==================== 原型页 ==================== -->
+    </main>
+  </div>
+</div>
+
+<!-- ==================== 模板预览弹窗 ==================== -->
+<div class="tpl-modal" id="tpl-modal" hidden>
+  <div class="tpl-modal-backdrop" data-tpl-close></div>
+  <div class="tpl-modal-panel" role="dialog" aria-modal="true" aria-labelledby="tpl-modal-title">
+    <div class="tpl-modal-head">
+      <div class="tpl-icon" id="tpl-modal-icon">CRM</div>
+      <div class="tpl-modal-title">
+        <h2 id="tpl-modal-title">企业级 CRM</h2>
+        <div class="tpl-modal-sub" id="tpl-modal-sub">Web 应用 · 12 个模块 · 已用 6 次</div>
+      </div>
+      <button class="icon-btn" data-tpl-close aria-label="关闭模板预览">✕</button>
+    </div>
+    <div class="tpl-modal-tabs" role="tablist" aria-label="模板预览页签">
+      <button class="active" data-tpltab="overview">概览</button>
+      <button data-tpltab="modules">页面与模块</button>
+      <button data-tpltab="requirements">需求模板</button>
+      <button data-tpltab="pipeline">流水线与 Agent</button>
+    </div>
+    <div class="tpl-modal-body">
+      <div class="tpl-pane active" data-tplpane="overview" id="tpl-pane-overview"></div>
+      <div class="tpl-pane" data-tplpane="modules" id="tpl-pane-modules"></div>
+      <div class="tpl-pane" data-tplpane="requirements" id="tpl-pane-requirements"></div>
+      <div class="tpl-pane" data-tplpane="pipeline" id="tpl-pane-pipeline"></div>
+    </div>
+    <div class="tpl-modal-foot">
+      <span class="hint">实例化后保留需求模板、流水线与 Agent 配置，可继续编辑</span>
+      <div class="actions">
+        <button class="btn" data-tpl-close>取消</button>
+        <button class="btn primary" id="tpl-modal-use">使用此模板</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 需求详情抽屉 ==================== -->
+<div class="req-drawer" id="req-drawer" hidden>
+  <div class="req-drawer-backdrop" data-req-close></div>
+  <aside class="req-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="req-drawer-title">
+      <div class="req-drawer-resizer" id="req-drawer-resizer" title="拖拽调整宽度"></div>
+    <div class="req-drawer-head" id="req-drawer-head"></div>
+    <div class="req-drawer-body" id="req-drawer-body"></div>
+    <div class="req-drawer-foot" id="req-drawer-foot"></div>
+  </aside>
+</div>
+
+<!-- ==================== 新建需求弹窗 ==================== -->
+<div class="req-modal" id="req-new-modal" hidden>
+  <div class="req-modal-backdrop" data-req-modal-close></div>
+  <div class="req-modal-panel" role="dialog" aria-modal="true" aria-labelledby="req-new-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="req-new-title">新建需求</h2>
+        <span class="hint">创建后进入「待澄清」，可继续用 AI 补全验收标准</span>
+      </div>
+      <button class="icon-btn" data-req-modal-close aria-label="关闭新建需求">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="form-row">
+        <label>需求标题 <span class="hint">必填</span></label>
+        <input id="req-new-name" class="input" style="max-width:none;width:100%" placeholder="例如：客户导入支持自定义字段映射">
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>所属项目</label>
+          <select id="req-new-project" class="select" style="min-width:0">
+            <option>企业级 CRM 重构</option>
+            <option>智能客服工单系统</option>
+            <option>移动端电商小程序</option>
+            <option>数据中台报表</option>
+            <option>内部 OA 审批流</option>
+            <option>营销活动页生成器</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>优先级</label>
+          <select id="req-new-priority" class="select" style="min-width:0">
+            <option>P0</option><option selected>P1</option><option>P2</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>负责人</label>
+          <select id="req-new-owner" class="select" style="min-width:0">
+            <option>张明</option><option>李娜</option><option>陈涛</option>
+            <option>周敏</option><option>王磊</option><option>赵磊</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>来源</label>
+          <select id="req-new-source" class="select" style="min-width:0">
+            <option>客户反馈</option><option>运营提出</option><option>需求评审</option>
+            <option>内部提出</option><option>技术债</option><option>安全审计</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>需求描述 <span class="hint">可选</span></label>
+        <textarea id="req-new-desc" class="textarea" placeholder="一句话说明目标、范围与验收期望"></textarea>
+      </div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint">默认负责人为所选成员 · 创建后可继续流转</span>
+      <div class="actions">
+        <button class="btn" data-req-modal-close>取消</button>
+        <button class="btn primary" id="req-new-create">创建需求</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 原型标注弹窗 ==================== -->
+<div class="req-modal" id="proto-ann-modal" hidden>
+  <div class="req-modal-backdrop" data-ann-close></div>
+  <div class="req-modal-panel" style="width:min(520px,100%)" role="dialog" aria-modal="true" aria-labelledby="proto-ann-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="proto-ann-title">添加原型标注</h2>
+        <span class="hint">标注用于补充需求细节，不会写入 HTML 文件</span>
+      </div>
+      <button class="icon-btn" data-ann-close aria-label="关闭标注">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="form-row">
+        <label>关联需求</label>
+        <select id="ann-req" class="select" style="min-width:0"></select>
+      </div>
+      <div class="form-row">
+        <label>标注说明 <span class="hint">必填</span></label>
+        <textarea id="ann-note" class="textarea" placeholder="补充这个位置的交互、字段、异常或验收说明…"></textarea>
+      </div>
+      <div class="ann-pos" id="ann-pos">位置：—</div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint">保存后会出现在原型右侧与对应需求详情中</span>
+      <div class="actions">
+        <button class="btn" data-ann-close>取消</button>
+        <button class="btn primary" id="ann-save">保存标注</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 开发任务确认弹窗 ==================== -->
+<div class="req-modal" id="task-confirm-modal" hidden>
+  <div class="req-modal-backdrop" data-task-close></div>
+  <div class="req-modal-panel task-modal-panel" role="dialog" aria-modal="true" aria-labelledby="task-confirm-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="task-confirm-title">确认开发任务</h2>
+        <span class="hint" id="task-confirm-sub">AI 根据需求与原型变更生成，可调整负责人后派发</span>
+      </div>
+      <button class="icon-btn" data-task-close aria-label="关闭任务确认">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="task-draft-tip" id="task-draft-tip"></div>
+      <div class="task-draft-list" id="task-draft-list"></div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint" id="task-draft-count">已选 0 个任务</span>
+      <div class="actions">
+        <button class="btn" data-task-close>取消</button>
+        <button class="btn primary" id="task-confirm-btn">确认派发</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="copilot-fab" id="copilot-fab" aria-expanded="false" aria-controls="copilot-panel">
+  <span class="spark">✦</span> Copilot
+</button>
+<aside class="copilot-panel" id="copilot-panel" aria-label="工厂 Copilot">
+  <div class="copilot-head">
+    <div class="copilot-head-main">
+      <div class="copilot-title">✦ Copilot</div>
+      <div class="copilot-context" id="copilot-context">页面操作助手</div>
+    </div>
+    <div class="copilot-head-actions">
+      <button class="icon-btn" id="copilot-close" aria-label="收起 Copilot">✕</button>
+    </div>
+  </div>
+  <div class="copilot-resizer" id="copilot-resizer" title="拖拽调整大小"></div>
+  <div class="copilot-body" id="copilot-body"></div>
+  <div class="copilot-input">
+    <input id="copilot-input" type="text" placeholder="问一句，或输入 / 查看命令" autocomplete="off">
+    <button class="btn primary" id="copilot-send">发送</button>
+  </div>
+</aside>
+<div class="annot">低保真 · Mock 数据</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+<div id="__stubs" hidden>
+  <span id="view-pipelines" hidden></span>
+  <span id="ai-chat-scroll" hidden></span>
+  <span id="ai-input" hidden></span>
+  <span id="ai-workspace" hidden></span>
+  <span id="create-project" hidden></span>
+  <span id="filter-owner" hidden></span>
+  <span id="filter-reset" hidden></span>
+  <span id="filter-risk" hidden></span>
+  <span id="filter-stage" hidden></span>
+  <span id="filter-type" hidden></span>
+  <span id="new-again" hidden></span>
+  <span id="new-desc" hidden></span>
+  <span id="new-form-card" hidden></span>
+  <span id="new-modules" hidden></span>
+  <span id="new-modules-hint" hidden></span>
+  <span id="new-modules-row" hidden></span>
+  <span id="new-name" hidden></span>
+  <span id="new-page-sub" hidden></span>
+  <span id="new-page-title" hidden></span>
+  <span id="new-quick" hidden></span>
+  <span id="new-quick-btn" hidden></span>
+  <span id="new-success" hidden></span>
+  <span id="new-success-title" hidden></span>
+  <span id="new-tpl-aside" hidden></span>
+  <span id="new-tpl-aside-list" hidden></span>
+  <span id="new-tpl-icon" hidden></span>
+  <span id="new-tpl-link" hidden></span>
+  <span id="new-tpl-meta" hidden></span>
+  <span id="new-tpl-name" hidden></span>
+  <span id="new-tpl-preview" hidden></span>
+  <span id="new-tpl-source" hidden></span>
+  <span id="new-type" hidden></span>
+  <span id="ph-desc" hidden></span>
+  <span id="ph-title" hidden></span>
+  <span id="proj-count" hidden></span>
+  <span id="proj-empty" hidden></span>
+  <span id="proj-grid" hidden></span>
+  <span id="project-search" hidden></span>
+  <span id="proto-ann-count" hidden></span>
+  <span id="proto-ann-list" hidden></span>
+  <span id="proto-ann-page" hidden></span>
+  <span id="proto-ann-pop" hidden></span>
+  <span id="proto-annotate-btn" hidden></span>
+  <span id="proto-annotate-exit" hidden></span>
+  <span id="proto-annotate-hint" hidden></span>
+  <span id="proto-annotate-label" hidden></span>
+  <span id="proto-back-link" hidden></span>
+  <span id="proto-canvas" hidden></span>
+  <span id="proto-capture" hidden></span>
+  <span id="proto-empty" hidden></span>
+  <span id="proto-footnote" hidden></span>
+  <span id="proto-frame" hidden></span>
+  <span id="proto-main" hidden></span>
+  <span id="proto-open-tab" hidden></span>
+  <span id="proto-page-pill" hidden></span>
+  <span id="proto-page-select" hidden></span>
+  <span id="proto-pins" hidden></span>
+  <span id="proto-pr-banner" hidden></span>
+  <span id="proto-pr-body" hidden></span>
+  <span id="proto-pr-hint" hidden></span>
+  <span id="proto-preview-version" hidden></span>
+  <span id="proto-stage" hidden></span>
+  <span id="proto-sub" hidden></span>
+  <span id="proto-title-version" hidden></span>
+  <span id="proto-url" hidden></span>
+  <span id="proto-ver-list" hidden></span>
+  <span id="proto-version-count" hidden></span>
+  <span id="proto-zoom-fit" hidden></span>
+  <span id="proto-zoom-in" hidden></span>
+  <span id="proto-zoom-level" hidden></span>
+  <span id="proto-zoom-out" hidden></span>
+  <span id="req-batch" hidden></span>
+  <span id="req-batch-apply" hidden></span>
+  <span id="req-batch-clear" hidden></span>
+  <span id="req-batch-status" hidden></span>
+  <span id="req-check-all" hidden></span>
+  <span id="req-filter-owner" hidden></span>
+  <span id="req-filter-priority" hidden></span>
+  <span id="req-filter-project" hidden></span>
+  <span id="req-filter-reset" hidden></span>
+  <span id="req-kpi-doing" hidden></span>
+  <span id="req-kpi-review" hidden></span>
+  <span id="req-kpi-total" hidden></span>
+  <span id="req-kpi-wait" hidden></span>
+  <span id="req-new-btn" hidden></span>
+  <span id="req-pool-tbody" hidden></span>
+  <span id="req-result-count" hidden></span>
+  <span id="req-search" hidden></span>
+  <span id="req-selected-count" hidden></span>
+  <span id="req-sort" hidden></span>
+  <span id="req-sort-note" hidden></span>
+  <span id="req-sub-review" hidden></span>
+  <span id="req-sub-total" hidden></span>
+  <span id="req-sub-wait" hidden></span>
+  <span id="success-desc" hidden></span>
+  <span id="success-name" hidden></span>
+  <span id="success-open" hidden></span>
+  <span id="success-stage" hidden></span>
+  <span id="success-summary" hidden></span>
+  <span id="todo-filter-project" hidden></span>
+  <span id="todo-filter-reset" hidden></span>
+  <span id="todo-result-count" hidden></span>
+  <span id="todo-search" hidden></span>
+  <span id="todo-sort" hidden></span>
+  <span id="todo-sub-alert" hidden></span>
+  <span id="todo-sub-review" hidden></span>
+  <span id="todo-sub-total" hidden></span>
+  <span id="todo-tbody" hidden></span>
+  <span id="view-ai" hidden></span>
+  <span id="view-dashboard" hidden></span>
+  <span id="view-new" hidden></span>
+  <span id="view-placeholder" hidden></span>
+  <span id="view-projects" hidden></span>
+  <span id="view-prototype" hidden></span>
+  <span id="view-requirements" hidden></span>
+  <span id="view-todos" hidden></span>
+</div>
+<script src="app.js"></script>
+<script>
+(function () {
+  var PPL_DATA = {
+    '7': {
+      note: '企业级 CRM 重构 · 近 7 天 · 更新于 2 分钟前',
+      trendNote: '峰值出现在 12/08 · 单日 19 次运行',
+      failNote: '共 13 次失败 · 占运行 13%',
+      insight: '失败集中在单元测试与环境配置，合计占 61%；62% 的失败运行在补齐配置后重跑恢复。',
+      kpis: [
+        { dim: 'dora', tag: 'DORA · 交付效率', state: '优秀', value: '18', unit: '次/周', label: '部署频率', delta: '+4 较上期', deltaClass: 'up', spark: [12, 13, 14, 15, 16, 17, 18], sub: [['变更前置时间', '1.8 天'], ['变更失败率', '11%'], ['平均恢复', '42 min']] },
+        { dim: 'quality', tag: '质量 · 测试', state: '良好', value: '86', unit: '%', label: '代码覆盖率', delta: '+3pt', deltaClass: 'up', spark: [79, 80, 81, 80, 83, 84, 86], sub: [['测试通过率', '96%'], ['缺陷逃逸率', '4.2%'], ['扫描阻断', '3 个']] },
+        { dim: 'agent', tag: 'AI · Agent', state: '良好', value: '71', unit: '%', label: '审查采纳率', delta: '+5pt', deltaClass: 'up', spark: [63, 65, 66, 68, 69, 70, 71], sub: [['完成任务', '126 项'], ['平均阶段耗时', '3.4 min'], ['Token 成本', '¥2.4 / 次']] },
+        { dim: 'stability', tag: '稳定性 · 失败分析', state: '良好', value: '84', unit: '%', label: '运行成功率', delta: '+6pt', deltaClass: 'up', spark: [72, 75, 76, 79, 80, 82, 84], sub: [['重跑率', '12%'], ['P95 耗时', '5m38s'], ['连续失败', '1 次']] }
+      ],
+      trend: [
+        [10, 2, 0, '12/02'], [12, 1, 1, '12/03'], [9, 3, 0, '12/04'], [14, 1, 0, '12/05'],
+        [11, 2, 1, '12/06'], [13, 1, 0, '12/07'], [15, 3, 1, '12/08']
+      ],
+      failures: [
+        ['单元测试断言失败', 5, 38], ['环境变量缺失', 3, 23], ['构建超时', 2, 15],
+        ['依赖安装失败', 2, 15], ['代码扫描阻断', 1, 8]
+      ]
+    },
+    '30': {
+      note: '企业级 CRM 重构 · 近 30 天 · 更新于 2 分钟前',
+      trendNote: '按周聚合 · 近 5 周共 110 次运行',
+      failNote: '共 14 次失败 · 占运行 13%',
+      insight: '单测失败仍是主因；构建超时占比上升，建议检查依赖缓存与并发配置。',
+      kpis: [
+        { dim: 'dora', tag: 'DORA · 交付效率', state: '良好', value: '16', unit: '次/周', label: '部署频率', delta: '+2 较上期', deltaClass: 'up', spark: [11, 12, 13, 12, 14, 15, 16], sub: [['变更前置时间', '2.1 天'], ['变更失败率', '14%'], ['平均恢复', '58 min']] },
+        { dim: 'quality', tag: '质量 · 测试', state: '关注', stateClass: 'warn', value: '83', unit: '%', label: '代码覆盖率', delta: '+1pt', deltaClass: 'up', spark: [78, 79, 80, 79, 81, 82, 83], sub: [['测试通过率', '94%'], ['缺陷逃逸率', '5.1%'], ['扫描阻断', '7 个']] },
+        { dim: 'agent', tag: 'AI · Agent', state: '良好', value: '68', unit: '%', label: '审查采纳率', delta: '+3pt', deltaClass: 'up', spark: [60, 61, 63, 64, 65, 67, 68], sub: [['完成任务', '468 项'], ['平均阶段耗时', '3.7 min'], ['Token 成本', '¥2.6 / 次']] },
+        { dim: 'stability', tag: '稳定性 · 失败分析', state: '良好', value: '80', unit: '%', label: '运行成功率', delta: '+3pt', deltaClass: 'up', spark: [70, 72, 74, 75, 77, 78, 80], sub: [['重跑率', '15%'], ['P95 耗时', '6m12s'], ['连续失败', '2 次']] }
+      ],
+      trend: [
+        [15, 3, 1, '11/09 周'], [18, 2, 2, '11/16 周'], [14, 4, 1, '11/23 周'],
+        [19, 2, 2, '11/30 周'], [22, 3, 2, '12/07 周']
+      ],
+      failures: [
+        ['单元测试断言失败', 5, 36], ['构建超时', 3, 21], ['依赖安装失败', 3, 21],
+        ['环境变量缺失', 2, 14], ['代码扫描阻断', 1, 7]
+      ]
+    }
+  };
+
+  function sparkline(values) {
+    var max = Math.max.apply(null, values);
+    var min = Math.min.apply(null, values);
+    var span = (max - min) || 1;
+    var points = values.map(function (v, i) {
+      var x = 2 + i * (116 / (values.length - 1));
+      var y = 26 - ((v - min) / span) * 22;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg class="ppl-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + points + '"/></svg>';
+  }
+
+  function renderKpis(d) {
+    var box = document.getElementById('ppl-kpi-grid');
+    if (!box) return;
+    box.innerHTML = d.kpis.map(function (k) {
+      return '<div class="ppl-kpi" data-dim="' + k.dim + '">' +
+        '<div class="ppl-kpi-head"><span class="ppl-dim">' + k.tag + '</span>' +
+        '<span class="ppl-state ' + (k.stateClass || '') + '">' + k.state + '</span></div>' +
+        '<div class="ppl-value"><b>' + k.value + '</b><span>' + k.unit + '</span></div>' +
+        '<div class="ppl-label"><span>' + k.label + '</span>' +
+        '<span class="ppl-delta ' + (k.deltaClass || '') + '">' + k.delta + '</span></div>' +
+        sparkline(k.spark) +
+        '<div class="ppl-sub">' + k.sub.map(function (s) {
+          return '<span>' + s[0] + '<b>' + s[1] + '</b></span>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+
+  function renderTrend(d) {
+    var box = document.getElementById('ppl-trend');
+    var summary = document.getElementById('ppl-trend-summary');
+    var note = document.getElementById('ppl-trend-note');
+    if (!box) return;
+    var totals = d.trend.reduce(function (acc, t) {
+      acc.ok += t[0]; acc.fail += t[1]; acc.wait += t[2];
+      return acc;
+    }, { ok: 0, fail: 0, wait: 0 });
+    var total = totals.ok + totals.fail + totals.wait;
+    var maxTotal = Math.max.apply(null, d.trend.map(function (t) { return t[0] + t[1] + t[2]; }));
+    var scale = 100 / maxTotal;
+    box.innerHTML = d.trend.map(function (t) {
+      var ok = Math.max(2, Math.round(t[0] * scale));
+      var fail = t[1] ? Math.max(2, Math.round(t[1] * scale)) : 0;
+      var wait = t[2] ? Math.max(2, Math.round(t[2] * scale)) : 0;
+      return '<div class="ppl-tcol" title="' + t[3] + ' · 成功 ' + t[0] + ' · 失败 ' + t[1] + ' · 待审核 ' + t[2] + '">' +
+        '<div class="ppl-stack">' +
+        '<i class="ok" style="height:' + ok + 'px"></i>' +
+        (fail ? '<i class="fail" style="height:' + fail + 'px"></i>' : '') +
+        (wait ? '<i class="wait" style="height:' + wait + 'px"></i>' : '') +
+        '</div><span>' + t[3] + '</span></div>';
+    }).join('');
+    if (summary) {
+      summary.innerHTML =
+        '<span class="ppl-chip">总运行 <b>' + total + '</b></span>' +
+        '<span class="ppl-chip ok">成功 <b>' + totals.ok + '</b></span>' +
+        '<span class="ppl-chip bad">失败 <b>' + totals.fail + '</b></span>' +
+        '<span class="ppl-chip warn">待审核 <b>' + totals.wait + '</b></span>';
+    }
+    if (note) note.textContent = d.trendNote;
+  }
+
+  function renderFailures(d) {
+    var box = document.getElementById('ppl-fail-list');
+    var note = document.getElementById('ppl-fail-note');
+    var insight = document.getElementById('ppl-insight');
+    if (!box) return;
+    var max = d.failures[0][1] || 1;
+    box.innerHTML = d.failures.map(function (f, i) {
+      return '<div class="ppl-fail-row" title="' + f[0] + ' · ' + f[1] + ' 次">' +
+        '<span class="ppl-rank">' + (i + 1) + '</span>' +
+        '<div class="ppl-fail-main"><div class="ppl-fail-top"><b>' + f[0] + '</b><em>' + f[1] + ' 次</em></div>' +
+        '<div class="ppl-fail-track"><i style="width:' + Math.round(f[1] / max * 100) + '%"></i></div></div>' +
+        '<span class="ppl-fail-pct">' + f[2] + '%</span></div>';
+    }).join('');
+    if (note) note.textContent = d.failNote;
+    if (insight) insight.textContent = d.insight;
+  }
+
+  function renderBoard(range) {
+    var d = PPL_DATA[String(range)] || PPL_DATA['7'];
+    var period = document.getElementById('ppl-period-note');
+    if (period) period.textContent = d.note;
+    document.querySelectorAll('[data-pl-range]').forEach(function (b) {
+      var on = b.getAttribute('data-pl-range') === String(range);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderKpis(d);
+    renderTrend(d);
+    renderFailures(d);
+  }
+
+  document.querySelectorAll('[data-pl-range]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      renderBoard(btn.getAttribute('data-pl-range'));
+    });
+  });
+
+  renderBoard('7');
+})();
+</script>
+<script>
+(function () {
+  var QLT_DATA = {
+    '7': {
+      note: '企业级 CRM 重构 · 近 7 天 · 基于 38 次测试运行',
+      kpis: [
+        { dim: 'pass', tag: '质量 · 用例', state: '达标', value: '96', unit: '%', label: '用例通过率', delta: '+2pt 较上期', deltaClass: 'up', spark: [93, 94, 96, 95, 97, 96, 96], sub: [['执行用例', '1,284'], ['失败用例', '51'], ['冒烟通过', '100%']] },
+        { dim: 'coverage', tag: '覆盖率', state: '未达标', stateClass: 'warn', value: '78', unit: '%', label: '代码覆盖率', delta: '低于阈值 2pt', deltaClass: 'warn', spark: [70, 72, 74, 73, 76, 77, 78], sub: [['门禁阈值', '80%'], ['达标模块', '3 / 4'], ['较上期', '+2pt']] },
+        { dim: 'defect', tag: '缺陷', state: '需关注', stateClass: 'warn', value: '4', unit: '个', label: '未关闭缺陷', delta: '-2 较上期', deltaClass: 'up', spark: [7, 6, 6, 5, 5, 4, 4], sub: [['P1 缺陷', '1'], ['P2 缺陷', '2'], ['P3 缺陷', '1']] },
+        { dim: 'mttr', tag: '修复效率', state: '改善', value: '6.2', unit: 'h', label: '平均修复时长', delta: '-1.4h 较上期', deltaClass: 'up', spark: [8.6, 8.2, 7.8, 7.4, 7.0, 6.6, 6.2], sub: [['修复中', '2'], ['超期', '1'], ['一次修复率', '78%']] }
+      ],
+      trend: {
+        labels: ['12/02', '12/03', '12/04', '12/05', '12/06', '12/07', '12/08'],
+        pass: [93, 94, 96, 95, 97, 96, 96],
+        cov: [70, 72, 74, 73, 76, 77, 78],
+        threshold: 80,
+        note: '近 7 天 · 通过率稳定在 93%–97%'
+      },
+      failures: {
+        note: '本周期 51 条失败',
+        causes: [['断言失败', 21, 41], ['环境配置', 12, 24], ['接口超时', 8, 16], ['依赖缺失', 6, 12], ['数据准备', 4, 7]],
+        cases: [['权限隔离查询返回空结果', '权限模块', 3], ['客户分页排序断言失败', '用户模块', 2], ['支付回调验签超时', '支付模块', 1]]
+      },
+      life: {
+        note: '本周期',
+        opened: 9, closed: 5, net: 4,
+        sev: [['P1', 1, 'p1'], ['P2', 2, 'p2'], ['P3', 1, 'p3']],
+        avg: '6.2h', overdue: 1, fixRate: '78%',
+        labels: ['12/02', '12/03', '12/04', '12/05', '12/06', '12/07', '12/08'],
+        created: [1, 2, 1, 1, 1, 2, 1],
+        resolved: [0, 1, 0, 1, 1, 1, 1]
+      },
+      bugs: {
+        note: '本周期 9 个',
+        items: [
+          ['P1', 'p1', 'BUG-221', '权限隔离查询返回空结果', '权限模块 · 后端工程师 Agent · 今天 10:24', '待修复', 'bad'],
+          ['P2', 'p2', 'BUG-220', '客户列表分页排序错误', '用户模块 · 测试工程师 Agent · 今天 09:41', '处理中', 'warn'],
+          ['P2', 'p2', 'BUG-219', '支付回调验签偶发超时', '支付模块 · 后端工程师 Agent · 昨天 18:12', '待确认', 'warn'],
+          ['P3', 'p3', 'BUG-218', '订单状态回调重复触发', '订单模块 · 前端工程师 Agent · 昨天 15:30', '已修复', 'ok']
+        ]
+      }
+    },
+    '30': {
+      note: '企业级 CRM 重构 · 近 30 天 · 基于 156 次测试运行',
+      kpis: [
+        { dim: 'pass', tag: '质量 · 用例', state: '达标', value: '94', unit: '%', label: '用例通过率', delta: '+1pt 较上期', deltaClass: 'up', spark: [91, 92, 94, 93, 94], sub: [['执行用例', '5,420'], ['失败用例', '325'], ['冒烟通过', '99.2%']] },
+        { dim: 'coverage', tag: '覆盖率', state: '未达标', stateClass: 'warn', value: '76', unit: '%', label: '代码覆盖率', delta: '低于阈值 4pt', deltaClass: 'warn', spark: [68, 70, 72, 74, 76], sub: [['门禁阈值', '80%'], ['达标模块', '2 / 4'], ['较上期', '+1pt']] },
+        { dim: 'defect', tag: '缺陷', state: '需关注', stateClass: 'warn', value: '6', unit: '个', label: '未关闭缺陷', delta: '+2 较上期', deltaClass: 'bad', spark: [4, 5, 5, 6, 6, 6, 6], sub: [['P1 缺陷', '2'], ['P2 缺陷', '3'], ['P3 缺陷', '1']] },
+        { dim: 'mttr', tag: '修复效率', state: '改善', value: '7.4', unit: 'h', label: '平均修复时长', delta: '-0.6h 较上期', deltaClass: 'up', spark: [8.6, 8.4, 8.1, 7.9, 7.6, 7.4, 7.4], sub: [['修复中', '3'], ['超期', '2'], ['一次修复率', '72%']] }
+      ],
+      trend: {
+        labels: ['11/09 周', '11/16 周', '11/23 周', '11/30 周', '12/07 周'],
+        pass: [91, 92, 94, 93, 94],
+        cov: [68, 70, 72, 74, 76],
+        threshold: 80,
+        note: '近 30 天 · 覆盖率从 68% 回升至 76%'
+      },
+      failures: {
+        note: '本周期 325 条失败',
+        causes: [['断言失败', 128, 39], ['环境配置', 78, 24], ['接口超时', 55, 17], ['依赖缺失', 39, 12], ['数据准备', 25, 8]],
+        cases: [['权限隔离查询返回空结果', '权限模块', 22], ['客户分页排序断言失败', '用户模块', 17], ['支付回调验签超时', '支付模块', 12], ['订单状态回调重复触发', '订单模块', 9]]
+      },
+      life: {
+        note: '本周期',
+        opened: 38, closed: 32, net: 6,
+        sev: [['P1', 2, 'p1'], ['P2', 3, 'p2'], ['P3', 1, 'p3']],
+        avg: '7.4h', overdue: 2, fixRate: '72%',
+        labels: ['11/09 周', '11/16 周', '11/23 周', '11/30 周', '12/07 周'],
+        created: [7, 8, 9, 7, 7],
+        resolved: [5, 6, 8, 6, 7]
+      },
+      bugs: {
+        note: '本周期 38 个',
+        items: [
+          ['P1', 'p1', 'BUG-221', '权限隔离查询返回空结果', '权限模块 · 后端工程师 Agent · 今天 10:24', '待修复', 'bad'],
+          ['P2', 'p2', 'BUG-220', '客户列表分页排序错误', '用户模块 · 测试工程师 Agent · 今天 09:41', '处理中', 'warn'],
+          ['P2', 'p2', 'BUG-219', '支付回调验签偶发超时', '支付模块 · 后端工程师 Agent · 昨天 18:12', '待确认', 'warn'],
+          ['P2', 'p2', 'BUG-212', '客户导入字段映射丢失', '用户模块 · 数据工程师 Agent · 12/01', '已关闭', ''],
+          ['P3', 'p3', 'BUG-218', '订单状态回调重复触发', '订单模块 · 前端工程师 Agent · 昨天 15:30', '已修复', 'ok']
+        ]
+      }
+    }
+  };
+
+  var QLT_GATES = [
+    { name: '用例通过率', rule: '门禁 ≥ 95%', value: '96%', ok: true },
+    { name: '代码覆盖率', rule: '门禁 ≥ 80%', value: '78%', ok: false },
+    { name: 'P1 缺陷', rule: '发布前必须清零', value: '1 个', ok: false },
+    { name: '冒烟测试', rule: '通过率 = 100%', value: '100%', ok: true }
+  ];
+
+  function qltSpark(values) {
+    var max = Math.max.apply(null, values);
+    var min = Math.min.apply(null, values);
+    var span = (max - min) || 1;
+    var points = values.map(function (v, i) {
+      var x = 2 + i * (116 / (values.length - 1));
+      var y = 26 - ((v - min) / span) * 22;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg class="ppl-spark" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + points + '"/></svg>';
+  }
+
+  function qltLineChart(d) {
+    var W = 620, H = 190, padL = 36, padR = 18, padT = 16, padB = 28;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var n = d.labels.length;
+    var x = function (i) { return n === 1 ? padL + plotW / 2 : padL + i * plotW / (n - 1); };
+    var y = function (v) { return padT + (100 - v) / 35 * plotH; };
+    var parts = [];
+    [70, 80, 90, 100].forEach(function (t) {
+      var yy = y(t);
+      parts.push('<line class="qlt-grid-line" x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '"/>');
+      parts.push('<text class="qlt-axis" x="' + (padL - 8) + '" y="' + (yy + 3) + '" text-anchor="end">' + t + '</text>');
+    });
+    parts.push('<line class="qlt-threshold" x1="' + padL + '" y1="' + y(d.threshold) + '" x2="' + (W - padR) + '" y2="' + y(d.threshold) + '"/>');
+    parts.push('<text class="qlt-thr-label" x="' + (W - padR) + '" y="' + (y(d.threshold) - 4) + '" text-anchor="end">阈值 ' + d.threshold + '%</text>');
+    d.labels.forEach(function (lbl, i) {
+      parts.push('<text class="qlt-axis" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + lbl + '</text>');
+    });
+    [['pass', d.pass, '通过率'], ['cov', d.cov, '覆盖率']].forEach(function (series) {
+      var key = series[0], vals = series[1], name = series[2];
+      var pts = vals.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ');
+      parts.push('<polyline class="qlt-line ' + key + '" points="' + pts + '"/>');
+      vals.forEach(function (v, i) {
+        parts.push('<circle class="qlt-dot ' + key + '" cx="' + x(i) + '" cy="' + y(v) + '" r="2.6">' +
+          '<title>' + d.labels[i] + ' · ' + name + ' ' + v + '%</title></circle>');
+      });
+    });
+    return '<svg class="qlt-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="质量趋势图">' + parts.join('') + '</svg>';
+  }
+
+  function renderQltKpis(d) {
+    var box = document.getElementById('qlt-kpi-grid');
+    if (!box) return;
+    box.innerHTML = d.kpis.map(function (k) {
+      return '<div class="ppl-kpi" data-dim="' + k.dim + '">' +
+        '<div class="ppl-kpi-head"><span class="ppl-dim">' + k.tag + '</span>' +
+        '<span class="ppl-state ' + (k.stateClass || '') + '">' + k.state + '</span></div>' +
+        '<div class="ppl-value"><b>' + k.value + '</b><span>' + k.unit + '</span></div>' +
+        '<div class="ppl-label"><span>' + k.label + '</span>' +
+        '<span class="ppl-delta ' + (k.deltaClass || '') + '">' + k.delta + '</span></div>' +
+        qltSpark(k.spark) +
+        '<div class="ppl-sub">' + k.sub.map(function (s) {
+          return '<span>' + s[0] + '<b>' + s[1] + '</b></span>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+
+  function renderQltTrend(d) {
+    var box = document.getElementById('qlt-chart');
+    var chips = document.getElementById('qlt-trend-chips');
+    var note = document.getElementById('qlt-trend-note');
+    if (!box) return;
+    box.innerHTML = qltLineChart(d.trend);
+    var lastPass = d.trend.pass[d.trend.pass.length - 1];
+    var lastCov = d.trend.cov[d.trend.cov.length - 1];
+    if (chips) {
+      chips.innerHTML =
+        '<span class="ppl-chip ok">通过率 <b>' + lastPass + '%</b></span>' +
+        '<span class="ppl-chip ' + (lastCov < d.trend.threshold ? 'bad' : 'ok') + '">覆盖率 <b>' + lastCov + '%</b></span>' +
+        '<span class="ppl-chip warn">阈值 <b>' + d.trend.threshold + '%</b></span>';
+    }
+    if (note) note.textContent = d.trend.note;
+  }
+
+  function renderQltFailures(d) {
+    var box = document.getElementById('qlt-fail-list');
+    var cases = document.getElementById('qlt-case-list');
+    var note = document.getElementById('qlt-fail-note');
+    if (box) {
+      var max = d.failures.causes[0][1] || 1;
+      box.innerHTML = d.failures.causes.map(function (f, i) {
+        return '<div class="ppl-fail-row" title="' + f[0] + ' · ' + f[1] + ' 条">' +
+          '<span class="ppl-rank">' + (i + 1) + '</span>' +
+          '<div class="ppl-fail-main"><div class="ppl-fail-top"><b>' + f[0] + '</b><em>' + f[1] + ' 条</em></div>' +
+          '<div class="ppl-fail-track"><i style="width:' + Math.round(f[1] / max * 100) + '%"></i></div></div>' +
+          '<span class="ppl-fail-pct">' + f[2] + '%</span></div>';
+      }).join('');
+    }
+    if (cases) {
+      cases.innerHTML = d.failures.cases.map(function (c) {
+        return '<div class="qlt-case"><b>' + c[0] + '</b><span>' + c[1] + ' · ' + c[2] + ' 次</span></div>';
+      }).join('');
+    }
+    if (note) note.textContent = d.failures.note;
+  }
+
+  function renderQltLife(d) {
+    var stats = document.getElementById('qlt-life-stats');
+    var sev = document.getElementById('qlt-sev-row');
+    var meta = document.getElementById('qlt-life-meta');
+    var bars = document.getElementById('qlt-life-bars');
+    var note = document.getElementById('qlt-life-note');
+    if (stats) {
+      stats.innerHTML =
+        '<div><span>新增</span><b>' + d.life.opened + '</b></div>' +
+        '<div><span>关闭</span><b class="ok">' + d.life.closed + '</b></div>' +
+        '<div><span>净增</span><b class="bad">+' + d.life.net + '</b></div>';
+    }
+    if (sev) {
+      sev.innerHTML = d.life.sev.map(function (s) {
+        return '<span class="qlt-sev ' + s[2] + '">' + s[0] + ' <b>' + s[1] + '</b></span>';
+      }).join('');
+    }
+    if (meta) {
+      meta.innerHTML = '平均修复 <b>' + d.life.avg + '</b> · 超期 <b>' + d.life.overdue +
+        '</b> · 一次修复率 <b>' + d.life.fixRate + '</b>';
+    }
+    if (bars) {
+      var max = Math.max.apply(null, d.life.created.concat(d.life.resolved)) || 1;
+      bars.innerHTML = d.life.labels.map(function (lbl, i) {
+        var hn = d.life.created[i] ? Math.max(2, Math.round(d.life.created[i] / max * 38)) : 0;
+        var hr = d.life.resolved[i] ? Math.max(2, Math.round(d.life.resolved[i] / max * 38)) : 0;
+        return '<div class="qlt-mb-col" title="' + lbl + ' · 新增 ' + d.life.created[i] + ' · 关闭 ' + d.life.resolved[i] + '">' +
+          '<div class="qlt-mb-bars">' +
+          (hn ? '<i class="new" style="height:' + hn + 'px"></i>' : '') +
+          (hr ? '<i class="closed" style="height:' + hr + 'px"></i>' : '') +
+          '</div><span>' + lbl + '</span></div>';
+      }).join('');
+    }
+    if (note) note.textContent = d.life.note;
+  }
+
+  function renderQltBugs(d) {
+    var box = document.getElementById('qlt-bug-list');
+    var note = document.getElementById('qlt-bug-note');
+    if (box) {
+      box.innerHTML = d.bugs.items.map(function (b) {
+        return '<button class="qlt-bug" data-toast="低保真原型：Bug 工单详情将在后续展开">' +
+          '<span class="qlt-sev ' + b[1] + '">' + b[0] + '</span>' +
+          '<span class="qlt-bug-main"><b>' + b[2] + ' · ' + b[3] + '</b><em>' + b[4] + '</em></span>' +
+          '<span class="pill ' + b[6] + '"><i></i>' + b[5] + '</span></button>';
+      }).join('');
+    }
+    if (note) note.textContent = d.bugs.note;
+  }
+
+  function renderQltGates() {
+    var box = document.getElementById('qlt-gate-list');
+    var summary = document.getElementById('qlt-gate-summary');
+    if (box) {
+      box.innerHTML = QLT_GATES.map(function (g) {
+        return '<div class="qlt-gate-row">' +
+          '<span class="qlt-gate-icon ' + (g.ok ? 'ok' : 'bad') + '">' + (g.ok ? '✓' : '✕') + '</span>' +
+          '<div class="qlt-gate-main"><b>' + g.name + '</b><span>' + g.rule + '</span></div>' +
+          '<span class="qlt-gate-val ' + (g.ok ? '' : 'bad') + '">' + g.value + '</span>' +
+          '<span class="qlt-gate-pill ' + (g.ok ? 'ok' : 'bad') + '">' + (g.ok ? '通过' : '未达标') + '</span>' +
+          '</div>';
+      }).join('');
+    }
+    if (summary) {
+      summary.innerHTML = '<b>2 项未达标，发布需审批</b>' +
+        '<span>覆盖率低于 80% 阈值，且存在 1 个 P1 缺陷；建议修复后重新执行门禁。</span>';
+    }
+  }
+
+  function renderQltBoard(range) {
+    var d = QLT_DATA[String(range)] || QLT_DATA['7'];
+    var period = document.getElementById('qlt-period-note');
+    if (period) period.textContent = d.note;
+    document.querySelectorAll('[data-qt-range]').forEach(function (b) {
+      var on = b.getAttribute('data-qt-range') === String(range);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderQltKpis(d);
+    renderQltTrend(d);
+    renderQltFailures(d);
+    renderQltLife(d);
+    renderQltBugs(d);
+  }
+
+  document.querySelectorAll('[data-qt-range]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      renderQltBoard(btn.getAttribute('data-qt-range'));
+    });
+  });
+
+  renderQltGates();
+  renderQltBoard('7');
+})();
+</script>
+<script>
+(function () {
+  var board = document.getElementById('tsk-kanban');
+  if (!board) return;
+  board.setAttribute('data-board-mode', 'large');
+
+  var COLS = [
+    { key: 'todo', title: '待办' },
+    { key: 'doing', title: 'AI 执行中', wip: 25 },
+    { key: 'review', title: '待审核', wip: 15 },
+    { key: 'done', title: '完成' }
+  ];
+  var PRIO_RANK = { P0: 0, P1: 1, P2: 2 };
+  var OWNERS = [
+    '张明', '李娜', '陈涛', '周敏', '王磊', '赵磊',
+    '前端工程师 Agent', '后端工程师 Agent', '测试工程师 Agent',
+    '架构师 Agent', '数据工程师 Agent', '需求分析师 Agent'
+  ];
+  var MODULES = ['客户', '商机', '合同', '订单', '权限', '登录', '报表', '通知', '导入', '搜索', '账单', '工单', '组织架构', '审批流', '仪表盘'];
+  var ACTIONS = [
+    '列表分页与排序', '详情接口联调', '批量导入校验', '权限按部门隔离',
+    '状态自动流转', '字段映射校验', '高级筛选条件', '缓存与失效策略',
+    '审计日志埋点', '异常重试机制', '通知模板配置', '数据一致性校验',
+    '移动端适配', '空状态与骨架屏', '性能优化', '单元测试与回归'
+  ];
+  var TIME_LABELS = ['今天 14:32', '今天 11:08', '今天 09:45', '昨天 18:20', '昨天 09:15', '12/07', '12/06', '12/05', '12/04', '12/03', '12/02', '12/01'];
+  var TIME_MINS = [20, 180, 480, 1400, 1600, 2600, 4000, 5600, 7200, 9000, 11000, 13000];
+  var PAGE_SIZE = 20;
+  var STATUS_META = {
+    todo: { label: '待办', cls: '' },
+    doing: { label: 'AI 执行中', cls: 'info' },
+    review: { label: '待审核', cls: 'warn' },
+    done: { label: '完成', cls: 'ok' }
+  };
+
+  function buildTasks() {
+    var pattern = [];
+    for (var r = 0; r < 5; r++) {
+      for (var a = 0; a < 9; a++) pattern.push('todo');
+      for (var b = 0; b < 6; b++) pattern.push('doing');
+      for (var c = 0; c < 4; c++) pattern.push('review');
+      for (var d = 0; d < 5; d++) pattern.push('done');
+    }
+    var list = [];
+    for (var i = 0; i < 120; i++) {
+      var status = pattern[i];
+      var p = i % 17 === 0 ? 'P0' : (i % 3 === 0 ? 'P1' : 'P2');
+      var owner = OWNERS[(i * 5 + 3) % OWNERS.length];
+      var reqId = 'R-' + (101 + (i % 30));
+      var title = MODULES[i % MODULES.length] + ACTIONS[Math.floor(i / MODULES.length) % ACTIONS.length];
+      var idx = i % TIME_LABELS.length;
+      var tag;
+      if (status === 'doing') tag = (20 + (i * 11) % 75) + '%';
+      else if (status === 'review') tag = '待' + ['张明', '李娜', '周敏', '王磊'][i % 4] + '审核';
+      else if (status === 'done') tag = TIME_LABELS[idx];
+      else tag = i % 7 === 0 ? '待澄清' : TIME_LABELS[idx];
+      list.push({
+        id: 'T-' + (1001 + i),
+        title: title,
+        p: p,
+        owner: owner,
+        reqId: reqId,
+        status: status,
+        tag: tag,
+        timeLabel: TIME_LABELS[idx],
+        updated: TIME_MINS[idx] + i
+      });
+    }
+    return list;
+  }
+
+  var TASKS = buildTasks();
+  var TASK_SNAPSHOT_KEY = 'crm.projectTasks.v1';
+  try {
+    localStorage.setItem(TASK_SNAPSHOT_KEY, JSON.stringify(TASKS.map(function (t) {
+      return { id: t.id, title: t.title, p: t.p, owner: t.owner, reqId: t.reqId, status: t.status, tag: t.tag, timeLabel: t.timeLabel, updated: t.updated, hasDetail: !!t.hasDetail };
+    })));
+  } catch (e) { /* ignore */ }
+  function applyProjectTaskEdits() {
+    try {
+      var edits = JSON.parse(localStorage.getItem('crm.edits.v1') || '{}');
+      var patches = edits.ptask || {};
+      TASKS.forEach(function (t) {
+        var patch = patches[t.id];
+        if (!patch) return;
+        Object.keys(patch).forEach(function (k) { t[k] = patch[k]; });
+      });
+    } catch (e) { /* ignore */ }
+  }
+  applyProjectTaskEdits();
+  window.addEventListener('storage', function (e) {
+    if (e.key !== 'crm.edits.v1') return;
+    applyProjectTaskEdits();
+    if (typeof renderBoardView === 'function') renderBoardView();
+  });
+  var query = '';
+  var priority = '';
+  var ownerFilter = '';
+  var page = 1;
+  var sortState = { todo: 'priority', doing: 'priority', review: 'updated', done: 'updated' };
+  var collapsed = { todo: false, doing: false, review: false, done: false };
+  var listBody = document.getElementById('tsk-list-body');
+
+  // 供 app.js 调用：新增/指派任务后刷新看板
+  window.projectTasksApi = {
+    addTask: function (data) {
+      if (!data || !data.id) return;
+      for (var i = 0; i < TASKS.length; i++) if (TASKS[i].id === data.id) return;
+      TASKS.unshift({
+        id: data.id,
+        title: data.title || '未命名任务',
+        p: data.p || 'P1',
+        owner: data.owner || '未指派',
+        reqId: data.reqId || '—',
+        status: data.status || 'todo',
+        tag: data.tag || '刚创建',
+        timeLabel: data.tag || '刚刚',
+        updated: -1,
+        hasDetail: !!data.hasDetail
+      });
+      page = 1;
+      renderBoardView();
+    },
+    assignTask: function (id, owner) {
+      TASKS.forEach(function (t) { if (t.id === id) t.owner = owner; });
+      renderBoardView();
+    },
+    getTask: function (id) {
+      var hit = null;
+      TASKS.forEach(function (t) { if (t.id === id) hit = t; });
+      return hit;
+    },
+    owners: OWNERS.slice()
+  };
+
+  function matchesOwner(t) {
+    if (!ownerFilter) return true;
+    if (ownerFilter === 'agent') return t.owner.indexOf('Agent') > -1;
+    return t.owner === ownerFilter;
+  }
+
+  function getFiltered() {
+    var q = query.trim().toLowerCase();
+    return TASKS.filter(function (t) {
+      if (priority && t.p !== priority) return false;
+      if (!matchesOwner(t)) return false;
+      if (!q) return true;
+      return (t.title + ' ' + t.owner + ' ' + t.reqId + ' ' + t.id).toLowerCase().indexOf(q) > -1;
+    });
+  }
+
+  function sortTasks(list, mode) {
+    return list.slice().sort(function (a, b) {
+      if (mode === 'updated') return a.updated - b.updated || PRIO_RANK[a.p] - PRIO_RANK[b.p];
+      return PRIO_RANK[a.p] - PRIO_RANK[b.p] || a.updated - b.updated;
+    });
+  }
+
+  function priorityStats(list) {
+    var p0 = 0, p1 = 0;
+    list.forEach(function (t) {
+      if (t.p === 'P0') p0++;
+      else if (t.p === 'P1') p1++;
+    });
+    return { p0: p0, p1: p1 };
+  }
+
+  function cardHTML(t) {
+    var attr = t.hasDetail
+      ? 'data-task-open="' + t.id + '" title="打开任务"'
+      : 'data-toast="低保真原型：任务「' + t.title + '」详情将在后续展开"';
+    var editHref = t.hasDetail ? 'edit.html#/edit/task/' + t.id : 'edit.html#/edit/ptask/' + t.id;
+    return '<div class="kcard" ' + attr + '>' +
+      '<div class="t">' + t.title + '</div>' +
+      '<div class="kcard-foot"><span class="prio ' + t.p.toLowerCase() + '">' + t.p + '</span>' +
+      '<span class="mini-tag">' + t.tag + '</span>' +
+      '<a class="kcard-edit" data-edit-link href="' + editHref + '" target="_blank" rel="noopener" title="编辑任务">编辑</a>' +
+      '<button class="kcard-assign" data-tsk-assign="' + t.id + '" title="指派负责人">指派</button></div></div>';
+  }
+
+  function rowHTML(t) {
+    var m = STATUS_META[t.status];
+    return '<tr>' +
+      '<td><div class="proj-name">' + t.title + '</div><div class="proj-sub">' + t.id + ' · 关联 ' + t.reqId + '</div></td>' +
+      '<td><span class="pill ' + m.cls + '"><i></i>' + m.label + '</span></td>' +
+      '<td>' + t.owner + '</td>' +
+      '<td><span class="prio ' + t.p.toLowerCase() + '">' + t.p + '</span></td>' +
+      '<td>' + t.reqId + '</td>' +
+      '<td>' + t.timeLabel + '</td>' +
+      '<td><div style="display:flex;gap:6px"><button class="btn sm" data-tsk-assign="' + t.id + '">指派</button>' +
+        (t.hasDetail
+          ? '<button class="btn sm" data-task-open="' + t.id + '">查看</button>'
+          : '<button class="btn sm" data-toast="低保真原型：任务详情将在后续展开">查看</button>') +
+        '<a class="btn sm" data-edit-link href="' + (t.hasDetail ? 'edit.html#/edit/task/' : 'edit.html#/edit/ptask/') + t.id + '" target="_blank" rel="noopener">编辑</a>' +
+      '</div></td>' +
+      '</tr>';
+  }
+
+  function renderList(filtered) {
+    if (!listBody) return;
+    var total = filtered.length;
+    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (page > pages) page = pages;
+    if (page < 1) page = 1;
+    var start = (page - 1) * PAGE_SIZE;
+    var rows = filtered.slice(start, start + PAGE_SIZE);
+    listBody.innerHTML = rows.length
+      ? rows.map(rowHTML).join('')
+      : '<tr><td colspan="7" class="tsk-list-empty">没有符合条件的任务</td></tr>';
+    var info = document.getElementById('tsk-page-info');
+    if (info) info.textContent = '第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 条';
+    var prev = document.getElementById('tsk-prev');
+    var next = document.getElementById('tsk-next');
+    if (prev) prev.disabled = page <= 1;
+    if (next) next.disabled = page >= pages;
+  }
+
+  function renderBoardView() {
+    var filtered = getFiltered();
+    var result = document.getElementById('tsk-result');
+    if (result) result.textContent = '共 ' + filtered.length + ' 条';
+
+    board.innerHTML = COLS.map(function (col) {
+      var colTasks = filtered.filter(function (t) { return t.status === col.key; });
+      var base = TASKS.filter(function (t) { return t.status === col.key; }).length;
+      var sorted = sortTasks(colTasks, sortState[col.key]);
+      var stats = priorityStats(colTasks);
+      var isCollapsed = collapsed[col.key];
+      var overWip = col.wip && base > col.wip;
+      var cards = sorted.length
+        ? sorted.map(cardHTML).join('')
+        : '<div class="tsk-empty">没有符合条件的任务</div>';
+      return '<div class="kcol' + (isCollapsed ? ' collapsed' : '') + '" data-kcol="' + col.key + '">' +
+        '<div class="kcol-head">' +
+        '<button class="kcol-collapse" data-col-toggle="' + col.key + '" title="' + (isCollapsed ? '展开列' : '折叠列') + '">' + (isCollapsed ? '»' : '«') + '</button>' +
+        '<span class="kcol-title">' + col.title + '</span>' +
+        '<span class="kcol-count">' + colTasks.length + '</span>' +
+        '<span class="kcol-stats">P0 ' + stats.p0 + ' · P1 ' + stats.p1 + '</span>' +
+        '<button class="kcol-sort" data-col-sort="' + col.key + '" title="切换排序">' + (sortState[col.key] === 'priority' ? '优先级 ↓' : '最近更新 ↓') + '</button>' +
+        '</div>' +
+        (overWip ? '<div class="kcol-wip">WIP ' + base + ' / ' + col.wip + ' · 超限 ' + (base - col.wip) + ' 条</div>' : '') +
+        '<div class="kcol-scroll">' + cards + '</div>' +
+        '<div class="kcol-foot"><span>显示 ' + colTasks.length + ' / ' + base + '</span><span>' + (base > 0 ? '滚动查看' : '—') + '</span></div>' +
+        '</div>';
+    }).join('');
+
+    board.style.gridTemplateColumns = COLS.map(function (col) {
+      return collapsed[col.key] ? '52px' : 'minmax(0,1fr)';
+    }).join(' ');
+
+    renderList(sortTasks(filtered, 'updated'));
+  }
+
+  var searchEl = document.getElementById('tsk-search');
+  var priorityEl = document.getElementById('tsk-priority');
+  var ownerEl = document.getElementById('tsk-owner');
+  if (searchEl) searchEl.addEventListener('input', function () {
+    query = searchEl.value;
+    page = 1;
+    renderBoardView();
+  });
+  if (priorityEl) priorityEl.addEventListener('change', function () {
+    priority = priorityEl.value;
+    page = 1;
+    renderBoardView();
+  });
+  if (ownerEl) ownerEl.addEventListener('change', function () {
+    ownerFilter = ownerEl.value;
+    page = 1;
+    renderBoardView();
+  });
+  var resetEl = document.getElementById('tsk-reset');
+  if (resetEl) resetEl.addEventListener('click', function () {
+    query = ''; priority = ''; ownerFilter = ''; page = 1;
+    if (searchEl) searchEl.value = '';
+    if (priorityEl) priorityEl.value = '';
+    if (ownerEl) ownerEl.value = '';
+    renderBoardView();
+  });
+
+  board.addEventListener('click', function (e) {
+    var toggle = e.target.closest('[data-col-toggle]');
+    if (toggle) {
+      var tk = toggle.getAttribute('data-col-toggle');
+      collapsed[tk] = !collapsed[tk];
+      renderBoardView();
+      return;
+    }
+    var sortBtn = e.target.closest('[data-col-sort]');
+    if (sortBtn) {
+      var sk = sortBtn.getAttribute('data-col-sort');
+      sortState[sk] = sortState[sk] === 'priority' ? 'updated' : 'priority';
+      renderBoardView();
+    }
+  });
+
+  var prevBtn = document.getElementById('tsk-prev');
+  var nextBtn = document.getElementById('tsk-next');
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    if (page > 1) {
+      page--;
+      renderList(sortTasks(getFiltered(), 'updated'));
+    }
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    var filtered = sortTasks(getFiltered(), 'updated');
+    var pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (page < pages) {
+      page++;
+      renderList(filtered);
+    }
+  });
+
+  function fitBoardHeight() {
+    var pane = document.getElementById('dtab-tasks');
+    if (!pane || pane.hidden || board.offsetParent === null) return;
+    var top = Math.max(board.getBoundingClientRect().top, 0);
+    var available = window.innerHeight - top - 16;
+    var height = Math.max(260, Math.min(available, window.innerHeight - 24));
+    board.style.height = Math.round(height) + 'px';
+  }
+
+  window.addEventListener('resize', fitBoardHeight);
+
+  var taskPane = document.getElementById('dtab-tasks');
+  if (taskPane && window.MutationObserver) {
+    new MutationObserver(function () {
+      if (!taskPane.hidden) requestAnimationFrame(fitBoardHeight);
+    }).observe(taskPane, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
+  document.querySelectorAll('[data-taskview="board"]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      requestAnimationFrame(fitBoardHeight);
+    });
+  });
+  document.querySelectorAll('.detail-tabs button[data-dtab="tasks"]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setTimeout(fitBoardHeight, 0);
+    });
+  });
+
+  renderBoardView();
+  requestAnimationFrame(fitBoardHeight);
+})();
+</script>
+</body>
+</html>

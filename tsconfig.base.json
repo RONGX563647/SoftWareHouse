@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@softfactory/core": ["packages/core/src/index.ts"],
+      "@softfactory/core/*": ["packages/core/src/*"],
+      "@softfactory/contracts": ["packages/contracts/src/index.ts"],
+      "@softfactory/db": ["packages/db/src/index.ts"],
+      "@softfactory/ai": ["packages/ai/src/index.ts"],
+      "@softfactory/ui": ["packages/ui/src/index.ts"]
+    }
+  }
+}

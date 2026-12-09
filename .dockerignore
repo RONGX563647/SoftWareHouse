@@ -1,0 +1,11 @@
+node_modules
+.pnpm-store
+.next
+dist
+coverage
+.git
+.github
+文档
+*.md
+.env
+.env.*

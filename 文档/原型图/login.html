@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · AI 软件工厂（原型图）</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body.login-page{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;
+    background:
+      radial-gradient(900px 500px at 12% 8%, #e3ecff 0%, transparent 55%),
+      radial-gradient(700px 420px at 92% 92%, #e9f0ff 0%, transparent 60%),
+      #f2f4f8;
+  }
+  .login-shell{
+    display:grid;grid-template-columns:1.02fr .98fr;width:min(1000px,100%);min-height:580px;
+    background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    box-shadow:0 28px 80px rgba(17,24,39,.14);
+  }
+  .login-brand{
+    position:relative;display:flex;flex-direction:column;padding:40px 42px;color:#fff;
+    background:linear-gradient(140deg,#1e3a8a 0%,#2563eb 58%,#3b82f6 100%);overflow:hidden;
+  }
+  .login-brand::after{
+    content:"";position:absolute;right:-90px;bottom:-110px;width:320px;height:320px;
+    border-radius:50%;background:rgba(255,255,255,.09);
+  }
+  .login-logo{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+  .login-mark{
+    width:34px;height:34px;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+    background:rgba(255,255,255,.12);
+  }
+  .login-logo b{display:block;font-size:15px;line-height:1.2}
+  .login-logo small{display:block;font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.7);text-transform:uppercase}
+  .login-brand h1{margin:52px 0 14px;font-size:32px;line-height:1.3;letter-spacing:-.02em;font-weight:700;position:relative;z-index:1}
+  .login-brand-sub{margin:0;font-size:12.5px;line-height:1.8;color:rgba(255,255,255,.78);max-width:320px;position:relative;z-index:1}
+  .login-points{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+  .login-points li{display:flex;align-items:center;gap:9px;font-size:12px;color:rgba(255,255,255,.9)}
+  .login-points i{
+    width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;font-size:10px;font-style:normal;flex:0 0 auto;
+  }
+  .login-brand-foot{margin-top:auto;font-size:10px;color:rgba(255,255,255,.6);position:relative;z-index:1}
+  .login-card{padding:44px 46px;display:flex;flex-direction:column;justify-content:center}
+  .login-card-head h2{margin:0 0 5px;font-size:24px;letter-spacing:-.01em}
+  .login-card-head p{margin:0 0 24px;font-size:11.5px;color:var(--muted)}
+  .login-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:11px;color:var(--muted);font-weight:600}
+  .login-field input{
+    height:40px;border:1px solid var(--line);border-radius:7px;padding:0 12px;
+    font:inherit;font-size:12.5px;color:var(--ink);background:#fff;
+  }
+  .login-field input:focus{outline:2px solid var(--accent-weak);border-color:var(--accent)}
+  .login-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 16px;font-size:11px}
+  .login-check{display:flex;align-items:center;gap:6px;color:var(--ink-2);cursor:pointer}
+  .login-check input{accent-color:var(--accent)}
+  .login-link{border:0;background:none;font:inherit;font-size:11px;color:var(--accent);cursor:pointer;padding:0}
+  .login-link:hover{text-decoration:underline}
+  .login-error{
+    margin-bottom:12px;padding:8px 10px;border:1px solid #fecaca;background:var(--bad-weak);
+    color:var(--bad);border-radius:6px;font-size:11px;
+  }
+  .login-submit{width:100%;height:40px;font-size:13px;justify-content:center}
+  .login-submit:disabled{opacity:.65;cursor:default}
+  .login-divider{display:flex;align-items:center;gap:10px;margin:20px 0 14px;font-size:10px;color:var(--muted)}
+  .login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .login-sso{display:flex;gap:8px}
+  .login-sso-btn{flex:1;justify-content:center;font-size:11px;height:34px}
+  .login-sso-btn:disabled{opacity:.6;cursor:default}
+  .login-demo{margin-top:20px;font-size:10px;color:var(--muted);text-align:center;line-height:1.6}
+  @media (max-width:880px){
+    .login-shell{grid-template-columns:1fr;min-height:0}
+    .login-brand{padding:26px 28px}
+    .login-brand h1{margin:24px 0 10px;font-size:24px}
+    .login-points{display:none}
+    .login-brand-foot{margin-top:18px}
+    .login-card{padding:30px 28px}
+  }
+</style>
+</head>
+<body class="login-page">
+<div class="login-shell">
+  <aside class="login-brand">
+    <div class="login-logo">
+      <span class="login-mark">AI</span>
+      <div><b>软件工厂</b><small>SoftFactory</small></div>
+    </div>
+    <h1>让 AI 与团队<br>一起交付软件</h1>
+    <p class="login-brand-sub">需求、编码、审查、测试、发布全链路协作，所有过程可追溯。</p>
+    <ul class="login-points">
+      <li><i>✓</i><span>Agent 协作完成研发阶段</span></li>
+      <li><i>✓</i><span>流水线与发布全程可追溯</span></li>
+      <li><i>✓</i><span>项目知识自动沉淀与检索</span></li>
+    </ul>
+    <div class="login-brand-foot">企业级 CRM 重构 · 演示环境</div>
+  </aside>
+
+  <main class="login-card">
+    <div class="login-card-head">
+      <h2>登录</h2>
+      <p>使用企业账号登录软件工厂</p>
+    </div>
+    <form id="login-form" novalidate>
+      <label class="login-field">
+        <span>账号 / 邮箱</span>
+        <input id="login-account" type="text" autocomplete="username" placeholder="zhangming@softfactory.dev">
+      </label>
+      <label class="login-field">
+        <span>密码</span>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="输入密码">
+      </label>
+      <div class="login-row">
+        <label class="login-check"><input id="login-remember" type="checkbox" checked> 记住我</label>
+        <button type="button" class="login-link" id="login-forgot">忘记密码？</button>
+      </div>
+      <div class="login-error" id="login-error" hidden></div>
+      <button class="btn primary login-submit" id="login-submit" type="submit">登录</button>
+    </form>
+
+    <div class="login-divider"><span>或使用企业账号</span></div>
+    <div class="login-sso">
+      <button type="button" class="btn login-sso-btn" data-sso="企业微信">企业微信</button>
+      <button type="button" class="btn login-sso-btn" data-sso="钉钉">钉钉</button>
+      <button type="button" class="btn login-sso-btn" data-sso="SSO">SSO 单点登录</button>
+    </div>
+    <div class="login-demo">演示账号：zhangming@softfactory.dev · 密码任意</div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var AUTH_KEY = 'crm.auth.v1';
+  var ACC_KEY = 'crm.login.account';
+  var form = document.getElementById('login-form');
+  var account = document.getElementById('login-account');
+  var password = document.getElementById('login-password');
+  var remember = document.getElementById('login-remember');
+  var errBox = document.getElementById('login-error');
+  var submit = document.getElementById('login-submit');
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+  }
+  function showErr(msg) {
+    errBox.textContent = msg;
+    errBox.hidden = false;
+  }
+  function clearErr() {
+    errBox.hidden = true;
+    errBox.textContent = '';
+  }
+  function finishLogin() {
+    try {
+      window.localStorage.setItem(AUTH_KEY, JSON.stringify({ name: '张明', at: Date.now() }));
+      if (remember.checked) {
+        window.localStorage.setItem(ACC_KEY, account.value.trim());
+      } else {
+        window.localStorage.removeItem(ACC_KEY);
+      }
+    } catch (e) { /* ignore */ }
+    window.location.href = 'dashboard.html';
+  }
+
+  try {
+    var saved = window.localStorage.getItem(ACC_KEY);
+    if (saved) account.value = saved;
+  } catch (e) { /* ignore */ }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErr();
+    if (!account.value.trim()) { showErr('请输入账号或邮箱'); account.focus(); return; }
+    if (!password.value) { showErr('请输入密码'); password.focus(); return; }
+    submit.disabled = true;
+    submit.textContent = '登录中…';
+    setTimeout(finishLogin, 700);
+  });
+
+  document.getElementById('login-forgot').addEventListener('click', function () {
+    showToast('已发送重置链接到企业邮箱 · 原型演示');
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sso]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.dataset.sso;
+      btn.disabled = true;
+      btn.textContent = '跳转中…';
+      showToast('正在通过' + name + '登录 · 原型演示');
+      setTimeout(finishLogin, 800);
+    });
+  });
+})();
+</script>
+</body>
+</html>

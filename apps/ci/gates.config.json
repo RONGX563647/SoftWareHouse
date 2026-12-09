@@ -1,0 +1,57 @@
+{
+  "node": "24",
+  "pnpm": "10",
+  "affected": {
+    "enabledOnPullRequest": true,
+    "fullBuildBranches": ["main"]
+  },
+  "coverage": {
+    "summaryPath": "coverage/coverage-summary.json",
+    "baselinePath": "apps/ci/baseline/coverage-summary.json",
+    "maxDropPercent": 2,
+    "global": {
+      "statements": 60,
+      "branches": 50,
+      "functions": 60,
+      "lines": 60
+    },
+    "packagesCore": {
+      "statements": 80,
+      "branches": 80,
+      "functions": 80,
+      "lines": 80
+    }
+  },
+  "complexity": {
+    "max": 12,
+    "maxDepth": 4,
+    "maxParams": 5,
+    "maxStatements": 30,
+    "maxLinesPerFunction": 120,
+    "maxFileLines": 500
+  },
+  "bundle": {
+    "statsPath": "apps/web/.next/diagnostics/route-bundle-stats.json",
+    "baselinePath": "apps/ci/baseline/route-bundle-stats.json",
+    "maxRouteGrowthPercent": 10,
+    "maxBuildTimeGrowthPercent": 20
+  },
+  "audit": {
+    "blockSeverities": ["critical", "high"]
+  },
+  "prisma": {
+    "schema": "packages/db/prisma/schema.prisma",
+    "migrations": "packages/db/prisma/migrations",
+    "shadowDatabaseEnv": "PRISMA_SHADOW_DATABASE_URL",
+    "strictEnv": "PRISMA_STRICT",
+    "databaseUrlEnv": "DATABASE_URL"
+  },
+  "requiredChecks": [
+    "gates/quality",
+    "gates/prisma",
+    "gates/test",
+    "gates/coverage",
+    "gates/build",
+    "gates/security"
+  ]
+}

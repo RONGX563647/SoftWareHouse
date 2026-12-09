@@ -1,0 +1,23 @@
+{
+  "name": "@softfactory/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./permissions": "./src/permissions/index.ts",
+    "./requirement": "./src/requirement/state-machine.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

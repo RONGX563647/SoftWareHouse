@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库 · AI 软件工厂（原型图）</title>
+<link rel="stylesheet" href="common.css">
+<script>
+  window.PROTOTYPE_SPLIT = true;
+  // 该页面固定打开对应模块，方便作为独立原型页查看
+  if (!location.hash || location.hash === '#/') location.hash = '#/knowledge';
+</script>
+</head>
+<body data-role="lead">
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+    <rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24">
+    <circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+    <path d="M7.5 6h9M5 8.5v3a2 2 0 0 0 2 2h5M19 8.5v3a2 2 0 0 1-2 2h-5"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24">
+    <rect x="4" y="8" width="16" height="11" rx="2.5"/>
+    <path d="M12 8V4M8 13h.01M16 13h.01M9 19v2M15 19v2"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
+  </symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24">
+    <path d="M12 3c3 1.5 5 4.6 5 8l-5 5-5-5c0-3.4 2-6.5 5-8z"/><circle cx="12" cy="9" r="1.6"/>
+    <path d="M7.5 15.5 5 21l5.5-2.5M16.5 15.5 19 21l-5.5-2.5"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5V13M21 8.5V16l-9 4.5"/>
+  </symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 19.5V4.5M9 7h7M9 11h5"/>
+  </symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>
+    <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div class="brand-text"><strong>软件工厂</strong><span>SoftFactory</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">总览</div>
+      <a href="#/dashboard" data-nav="dashboard"><svg><use href="#i-grid"/></svg>工作台</a>
+      <div class="nav-label">研发</div>
+      <a href="#/projects" data-nav="projects"><svg><use href="#i-folder"/></svg>项目</a>
+      <a href="#/requirements" data-nav="requirements"><svg><use href="#i-list"/></svg>任务</a>
+      <a href="#/pipelines" data-nav="pipelines"><svg><use href="#i-flow"/></svg>流水线<span class="badge">2</span></a>
+      <a href="#/releases" data-nav="releases"><svg><use href="#i-rocket"/></svg>发布与环境</a>
+      <div class="nav-label">资产</div>
+      <a href="#/artifacts" data-nav="artifacts"><svg><use href="#i-box"/></svg>产物中心</a>
+      <a href="#/knowledge" data-nav="knowledge"><svg><use href="#i-book"/></svg>知识库</a>
+      <div class="nav-label">智能与分析</div>
+      <a href="#/ai" data-nav="ai"><svg><use href="#i-spark"/></svg>AI 工作台<span class="badge new">NEW</span></a>
+      <a href="#/agents" data-nav="agents"><svg><use href="#i-bot"/></svg>智能体</a>
+      <a href="#/metrics" data-nav="metrics"><svg><use href="#i-chart"/></svg>度量分析</a>
+      <div class="nav-label">设置</div>
+      <a href="#/settings" data-nav="settings"><svg><use href="#i-gear"/></svg>设置</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div>本月 AI 额度</div>
+      <div class="quota-bar"><i></i></div>
+      <div class="q-row"><span>6.2 万 tokens</span><span>62%</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">AI 软件工厂 / <b id="crumb">工作台</b></div>
+      <div class="search">
+        <svg><use href="#i-search"/></svg>
+        <span>搜索项目 / 任务 / Agent</span>
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="top-actions">
+        <div class="role-switch" role="group" aria-label="角色切换">
+          <button class="active" data-role="lead" title="研发负责人视角">负责人</button>
+          <button data-role="dev" title="开发者视角">开发者</button>
+          <button data-role="pm" title="产品经理视角">产品</button>
+        </div>
+        <button class="icon-btn" title="通知" aria-label="通知">
+          <svg><use href="#i-bell"/></svg><span class="dot"></span>
+        </button>
+        <div class="avatar" title="张明（演示账号）">张</div>
+      </div>
+    </header>
+
+    <main class="view">
+      <section id="view-placeholder" class="placeholder" hidden>
+        <div class="ph-box">
+          <div class="ph-kicker">LOW-FI PROTOTYPE · 待绘制</div>
+          <h2 id="ph-title">项目列表</h2>
+          <p id="ph-desc">此页将在下一轮绘制。</p>
+          <a class="btn primary" href="#/dashboard">返回工作台</a>
+          <a class="btn" href="#/dashboard">查看已绘制页面</a>
+        </div>
+      </section>
+
+      <section id="view-knowledge" hidden>
+        <div id="knowledge-page"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== 模板预览弹窗 ==================== -->
+<div class="tpl-modal" id="tpl-modal" hidden>
+  <div class="tpl-modal-backdrop" data-tpl-close></div>
+  <div class="tpl-modal-panel" role="dialog" aria-modal="true" aria-labelledby="tpl-modal-title">
+    <div class="tpl-modal-head">
+      <div class="tpl-icon" id="tpl-modal-icon">CRM</div>
+      <div class="tpl-modal-title">
+        <h2 id="tpl-modal-title">企业级 CRM</h2>
+        <div class="tpl-modal-sub" id="tpl-modal-sub">Web 应用 · 12 个模块 · 已用 6 次</div>
+      </div>
+      <button class="icon-btn" data-tpl-close aria-label="关闭模板预览">✕</button>
+    </div>
+    <div class="tpl-modal-tabs" role="tablist" aria-label="模板预览页签">
+      <button class="active" data-tpltab="overview">概览</button>
+      <button data-tpltab="modules">页面与模块</button>
+      <button data-tpltab="requirements">需求模板</button>
+      <button data-tpltab="pipeline">流水线与 Agent</button>
+    </div>
+    <div class="tpl-modal-body">
+      <div class="tpl-pane active" data-tplpane="overview" id="tpl-pane-overview"></div>
+      <div class="tpl-pane" data-tplpane="modules" id="tpl-pane-modules"></div>
+      <div class="tpl-pane" data-tplpane="requirements" id="tpl-pane-requirements"></div>
+      <div class="tpl-pane" data-tplpane="pipeline" id="tpl-pane-pipeline"></div>
+    </div>
+    <div class="tpl-modal-foot">
+      <span class="hint">实例化后保留需求模板、流水线与 Agent 配置，可继续编辑</span>
+      <div class="actions">
+        <button class="btn" data-tpl-close>取消</button>
+        <button class="btn primary" id="tpl-modal-use">使用此模板</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 需求详情抽屉 ==================== -->
+<div class="req-drawer" id="req-drawer" hidden>
+  <div class="req-drawer-backdrop" data-req-close></div>
+  <aside class="req-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="req-drawer-title">
+      <div class="req-drawer-resizer" id="req-drawer-resizer" title="拖拽调整宽度"></div>
+    <div class="req-drawer-head" id="req-drawer-head"></div>
+    <div class="req-drawer-body" id="req-drawer-body"></div>
+    <div class="req-drawer-foot" id="req-drawer-foot"></div>
+  </aside>
+</div>
+
+<!-- ==================== 新建需求弹窗 ==================== -->
+<div class="req-modal" id="req-new-modal" hidden>
+  <div class="req-modal-backdrop" data-req-modal-close></div>
+  <div class="req-modal-panel" role="dialog" aria-modal="true" aria-labelledby="req-new-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="req-new-title">新建需求</h2>
+        <span class="hint">创建后进入「待澄清」，可继续用 AI 补全验收标准</span>
+      </div>
+      <button class="icon-btn" data-req-modal-close aria-label="关闭新建需求">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="form-row">
+        <label>需求标题 <span class="hint">必填</span></label>
+        <input id="req-new-name" class="input" style="max-width:none;width:100%" placeholder="例如：客户导入支持自定义字段映射">
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>所属项目</label>
+          <select id="req-new-project" class="select" style="min-width:0">
+            <option>企业级 CRM 重构</option>
+            <option>智能客服工单系统</option>
+            <option>移动端电商小程序</option>
+            <option>数据中台报表</option>
+            <option>内部 OA 审批流</option>
+            <option>营销活动页生成器</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>优先级</label>
+          <select id="req-new-priority" class="select" style="min-width:0">
+            <option>P0</option><option selected>P1</option><option>P2</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>负责人</label>
+          <select id="req-new-owner" class="select" style="min-width:0">
+            <option>张明</option><option>李娜</option><option>陈涛</option>
+            <option>周敏</option><option>王磊</option><option>赵磊</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>来源</label>
+          <select id="req-new-source" class="select" style="min-width:0">
+            <option>客户反馈</option><option>运营提出</option><option>需求评审</option>
+            <option>内部提出</option><option>技术债</option><option>安全审计</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>需求描述 <span class="hint">可选</span></label>
+        <textarea id="req-new-desc" class="textarea" placeholder="一句话说明目标、范围与验收期望"></textarea>
+      </div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint">默认负责人为所选成员 · 创建后可继续流转</span>
+      <div class="actions">
+        <button class="btn" data-req-modal-close>取消</button>
+        <button class="btn primary" id="req-new-create">创建需求</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 原型标注弹窗 ==================== -->
+<div class="req-modal" id="proto-ann-modal" hidden>
+  <div class="req-modal-backdrop" data-ann-close></div>
+  <div class="req-modal-panel" style="width:min(520px,100%)" role="dialog" aria-modal="true" aria-labelledby="proto-ann-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="proto-ann-title">添加原型标注</h2>
+        <span class="hint">标注用于补充需求细节，不会写入 HTML 文件</span>
+      </div>
+      <button class="icon-btn" data-ann-close aria-label="关闭标注">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="form-row">
+        <label>关联需求</label>
+        <select id="ann-req" class="select" style="min-width:0"></select>
+      </div>
+      <div class="form-row">
+        <label>标注说明 <span class="hint">必填</span></label>
+        <textarea id="ann-note" class="textarea" placeholder="补充这个位置的交互、字段、异常或验收说明…"></textarea>
+      </div>
+      <div class="ann-pos" id="ann-pos">位置：—</div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint">保存后会出现在原型右侧与对应需求详情中</span>
+      <div class="actions">
+        <button class="btn" data-ann-close>取消</button>
+        <button class="btn primary" id="ann-save">保存标注</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 开发任务确认弹窗 ==================== -->
+<div class="req-modal" id="task-confirm-modal" hidden>
+  <div class="req-modal-backdrop" data-task-close></div>
+  <div class="req-modal-panel task-modal-panel" role="dialog" aria-modal="true" aria-labelledby="task-confirm-title">
+    <div class="req-modal-head">
+      <div>
+        <h2 id="task-confirm-title">确认开发任务</h2>
+        <span class="hint" id="task-confirm-sub">AI 根据需求与原型变更生成，可调整负责人后派发</span>
+      </div>
+      <button class="icon-btn" data-task-close aria-label="关闭任务确认">✕</button>
+    </div>
+    <div class="req-modal-body">
+      <div class="task-draft-tip" id="task-draft-tip"></div>
+      <div class="task-draft-list" id="task-draft-list"></div>
+    </div>
+    <div class="req-modal-foot">
+      <span class="hint" id="task-draft-count">已选 0 个任务</span>
+      <div class="actions">
+        <button class="btn" data-task-close>取消</button>
+        <button class="btn primary" id="task-confirm-btn">确认派发</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 知识库导入弹窗 ==================== -->
+<div class="kb-import-modal" id="kb-import-modal" hidden>
+  <div class="kb-import-backdrop" data-kb-import-close></div>
+  <div class="kb-import-panel" role="dialog" aria-modal="true" aria-labelledby="kb-import-title">
+    <div class="kb-import-head">
+      <div>
+        <h2 id="kb-import-title">导入知识文档</h2>
+        <span class="hint">支持本地文件或文档链接，导入前可预览</span>
+      </div>
+      <button class="icon-btn" data-kb-import-close aria-label="关闭导入">✕</button>
+    </div>
+    <div class="kb-import-body">
+      <div class="kb-import-tabs" role="tablist" aria-label="导入方式">
+        <button class="active" data-kb-import-tab="file" role="tab" aria-selected="true">本地文件</button>
+        <button data-kb-import-tab="link" role="tab" aria-selected="false">从链接导入</button>
+      </div>
+      <div class="kb-import-pane" data-kb-import-pane="file">
+        <label class="kb-drop" id="kb-drop">
+          <input type="file" id="kb-file-input" accept=".md,.txt,.pdf,.docx" hidden>
+          <span class="kb-drop-icon">↑</span>
+          <b>拖拽文件到这里，或点击选择</b>
+          <small>支持 .md / .txt / .pdf / .docx，单个文件不超过 20MB</small>
+        </label>
+        <div class="kb-file-chip" id="kb-file-chip" hidden></div>
+      </div>
+      <div class="kb-import-pane" data-kb-import-pane="link" hidden>
+        <div class="kb-link-row">
+          <input id="kb-link-url" class="input" placeholder="粘贴文档链接，例如 https://docs.example.com/kb/guide">
+          <button class="btn" id="kb-link-parse" type="button">解析链接</button>
+        </div>
+        <p class="hint" style="margin:0">原型中会模拟解析链接标题与摘要。</p>
+      </div>
+      <div class="kb-preview" id="kb-preview" hidden>
+        <div class="kb-preview-head"><b>解析预览</b><span class="hint">确认后写入当前项目知识库</span></div>
+        <label>标题<input id="kb-import-title-input" class="input" placeholder="文档标题"></label>
+        <div class="form-cols">
+          <label>分类<select id="kb-import-cat" class="select"></select></label>
+          <label>所属项目<input id="kb-import-project" class="input" readonly></label>
+        </div>
+        <label>摘要<textarea id="kb-import-summary" class="textarea" rows="3" placeholder="文档摘要"></textarea></label>
+        <label>标签<input id="kb-import-tags" class="input" placeholder="用逗号分隔，例如：导入, 规范"></label>
+      </div>
+    </div>
+    <div class="kb-import-foot">
+      <span class="hint" id="kb-import-note">选择文件后自动解析</span>
+      <div class="actions">
+        <button class="btn" data-kb-import-close>取消</button>
+        <button class="btn primary" id="kb-import-confirm" disabled>确认导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="copilot-fab" id="copilot-fab" aria-expanded="false" aria-controls="copilot-panel">
+  <span class="spark">✦</span> Copilot
+</button>
+<aside class="copilot-panel" id="copilot-panel" aria-label="工厂 Copilot">
+  <div class="copilot-head">
+    <div class="copilot-head-main">
+      <div class="copilot-title">✦ Copilot</div>
+      <div class="copilot-context" id="copilot-context">页面操作助手</div>
+    </div>
+    <div class="copilot-head-actions">
+      <button class="icon-btn" id="copilot-close" aria-label="收起 Copilot">✕</button>
+    </div>
+  </div>
+  <div class="copilot-resizer" id="copilot-resizer" title="拖拽调整大小"></div>
+  <div class="copilot-body" id="copilot-body"></div>
+  <div class="copilot-input">
+    <input id="copilot-input" type="text" placeholder="问一句，或输入 / 查看命令" autocomplete="off">
+    <button class="btn primary" id="copilot-send">发送</button>
+  </div>
+</aside>
+<div class="annot">低保真 · Mock 数据</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+<div id="__stubs" hidden>
+  <span id="view-pipelines" hidden></span>
+  <span id="ai-chat-scroll" hidden></span>
+  <span id="ai-input" hidden></span>
+  <span id="ai-workspace" hidden></span>
+  <span id="create-project" hidden></span>
+  <span id="detail-copilot" hidden></span>
+  <span id="detail-eta" hidden></span>
+  <span id="detail-name" hidden></span>
+  <span id="detail-owner" hidden></span>
+  <span id="detail-progress-fill" hidden></span>
+  <span id="detail-progress-note" hidden></span>
+  <span id="detail-progress-text" hidden></span>
+  <span id="detail-risk" hidden></span>
+  <span id="detail-stage" hidden></span>
+  <span id="detail-type" hidden></span>
+  <span id="diff-title" hidden></span>
+  <span id="filter-owner" hidden></span>
+  <span id="filter-reset" hidden></span>
+  <span id="filter-risk" hidden></span>
+  <span id="filter-stage" hidden></span>
+  <span id="filter-type" hidden></span>
+  <span id="kpi-clarify-delta" hidden></span>
+  <span id="new-again" hidden></span>
+  <span id="new-desc" hidden></span>
+  <span id="new-form-card" hidden></span>
+  <span id="new-modules" hidden></span>
+  <span id="new-modules-hint" hidden></span>
+  <span id="new-modules-row" hidden></span>
+  <span id="new-name" hidden></span>
+  <span id="new-page-sub" hidden></span>
+  <span id="new-page-title" hidden></span>
+  <span id="new-quick" hidden></span>
+  <span id="new-quick-btn" hidden></span>
+  <span id="new-success" hidden></span>
+  <span id="new-success-title" hidden></span>
+  <span id="new-tpl-aside" hidden></span>
+  <span id="new-tpl-aside-list" hidden></span>
+  <span id="new-tpl-icon" hidden></span>
+  <span id="new-tpl-link" hidden></span>
+  <span id="new-tpl-meta" hidden></span>
+  <span id="new-tpl-name" hidden></span>
+  <span id="new-tpl-preview" hidden></span>
+  <span id="new-tpl-source" hidden></span>
+  <span id="new-type" hidden></span>
+  <span id="ov-progress" hidden></span>
+  <span id="proj-count" hidden></span>
+  <span id="proj-empty" hidden></span>
+  <span id="proj-grid" hidden></span>
+  <span id="proj-more-btn" hidden></span>
+  <span id="proj-more-menu" hidden></span>
+  <span id="proj-more-proto-ver" hidden></span>
+  <span id="project-search" hidden></span>
+  <span id="proto-ann-count" hidden></span>
+  <span id="proto-ann-list" hidden></span>
+  <span id="proto-ann-page" hidden></span>
+  <span id="proto-ann-pop" hidden></span>
+  <span id="proto-annotate-btn" hidden></span>
+  <span id="proto-annotate-exit" hidden></span>
+  <span id="proto-annotate-hint" hidden></span>
+  <span id="proto-annotate-label" hidden></span>
+  <span id="proto-back-link" hidden></span>
+  <span id="proto-canvas" hidden></span>
+  <span id="proto-capture" hidden></span>
+  <span id="proto-empty" hidden></span>
+  <span id="proto-footnote" hidden></span>
+  <span id="proto-frame" hidden></span>
+  <span id="proto-main" hidden></span>
+  <span id="proto-open-tab" hidden></span>
+  <span id="proto-page-pill" hidden></span>
+  <span id="proto-page-select" hidden></span>
+  <span id="proto-pins" hidden></span>
+  <span id="proto-pr-banner" hidden></span>
+  <span id="proto-pr-body" hidden></span>
+  <span id="proto-pr-hint" hidden></span>
+  <span id="proto-preview-version" hidden></span>
+  <span id="proto-stage" hidden></span>
+  <span id="proto-sub" hidden></span>
+  <span id="proto-title-version" hidden></span>
+  <span id="proto-url" hidden></span>
+  <span id="proto-ver-list" hidden></span>
+  <span id="proto-version-count" hidden></span>
+  <span id="proto-zoom-fit" hidden></span>
+  <span id="proto-zoom-in" hidden></span>
+  <span id="proto-zoom-level" hidden></span>
+  <span id="proto-zoom-out" hidden></span>
+  <span id="req-batch" hidden></span>
+  <span id="req-batch-apply" hidden></span>
+  <span id="req-batch-clear" hidden></span>
+  <span id="req-batch-status" hidden></span>
+  <span id="req-check-all" hidden></span>
+  <span id="req-clarify-count" hidden></span>
+  <span id="req-filter-owner" hidden></span>
+  <span id="req-filter-priority" hidden></span>
+  <span id="req-filter-project" hidden></span>
+  <span id="req-filter-reset" hidden></span>
+  <span id="req-kpi-doing" hidden></span>
+  <span id="req-kpi-review" hidden></span>
+  <span id="req-kpi-total" hidden></span>
+  <span id="req-kpi-wait" hidden></span>
+  <span id="req-new-btn" hidden></span>
+  <span id="req-open-ai" hidden></span>
+  <span id="req-pool-tbody" hidden></span>
+  <span id="req-result-count" hidden></span>
+  <span id="req-search" hidden></span>
+  <span id="req-selected-count" hidden></span>
+  <span id="req-sort" hidden></span>
+  <span id="req-sort-note" hidden></span>
+  <span id="req-sub-review" hidden></span>
+  <span id="req-sub-total" hidden></span>
+  <span id="req-sub-wait" hidden></span>
+  <span id="req-tbody" hidden></span>
+  <span id="req-total" hidden></span>
+  <span id="risk-count" hidden></span>
+  <span id="risk-r103" hidden></span>
+  <span id="success-desc" hidden></span>
+  <span id="success-name" hidden></span>
+  <span id="success-open" hidden></span>
+  <span id="success-stage" hidden></span>
+  <span id="success-summary" hidden></span>
+  <span id="todo-filter-project" hidden></span>
+  <span id="todo-filter-reset" hidden></span>
+  <span id="todo-result-count" hidden></span>
+  <span id="todo-search" hidden></span>
+  <span id="todo-sort" hidden></span>
+  <span id="todo-sub-alert" hidden></span>
+  <span id="todo-sub-review" hidden></span>
+  <span id="todo-sub-total" hidden></span>
+  <span id="todo-tbody" hidden></span>
+  <span id="view-ai" hidden></span>
+  <span id="view-dashboard" hidden></span>
+  <span id="view-new" hidden></span>
+  <span id="view-project" hidden></span>
+  <span id="view-projects" hidden></span>
+  <span id="view-prototype" hidden></span>
+  <span id="view-requirements" hidden></span>
+  <span id="view-todos" hidden></span>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

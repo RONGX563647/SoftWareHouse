@@ -1,0 +1,22 @@
+{
+  "name": "@softfactory/ci",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Quality gates and CI helpers for the SoftFactory monorepo",
+  "scripts": {
+    "gate:prisma": "node scripts/check-prisma-migrations.mjs",
+    "gate:proxy": "node scripts/check-proxy-boundaries.mjs",
+    "gate:complexity": "node scripts/check-complexity.mjs",
+    "gate:architecture": "node scripts/check-architecture.mjs",
+    "gate:coverage": "node scripts/compare-coverage.mjs",
+    "gate:bundle": "node scripts/check-bundle-budget.mjs",
+    "gate:versions": "node scripts/check-version-baseline.mjs"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^16.10.0",
+    "eslint": "^9.18.0",
+    "typescript-eslint": "^8.20.0",
+    "vitest": "5.1.2"
+  }
+}
